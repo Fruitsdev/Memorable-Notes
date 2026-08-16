@@ -25,7 +25,7 @@ export class Login {
     this.loading = true;
     try {
       await this.authService.login(this.email, this.password);
-      this.router.navigate(['/dashboard'], {
+      this.router.navigate(['/notes'], {
         replaceUrl: true,
       });
     } catch (e: any) {

@@ -9,9 +9,7 @@ import { Screens } from './layout/screens/screens';
 
 import { Login } from './components/login/login';
 import { ForgotPin } from './components/forgot-pin/forgot-pin';
-import { Dashboard } from './components/dashboard/dashboard';
 import { Notes } from './components/notes/notes';
-import { Settings } from './components/settings/settings';
 import { Bookmarks } from './components/bookmarks/bookmarks';
 import { Profile } from './components/profile/profile';
 import { Expense } from './components/expense/expense';
@@ -46,10 +44,6 @@ const routes: Routes = [
     component: Screens,
     canActivate: [authGuard],
     children: [
-      {
-        path: 'dashboard',
-        component: Dashboard,
-      },
       {
         path: 'notes',
         component: Notes,
@@ -88,10 +82,6 @@ const routes: Routes = [
       {
         path: 'profile',
         component: Profile,
-      },
-      {
-        path: 'settings',
-        component: Settings,
       },
     ],
   },

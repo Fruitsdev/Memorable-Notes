@@ -31,7 +31,7 @@
   </section>
 
   <section class="note-content" *ngIf="!selectedNote">
-    <article class="note-card" *ngFor="let item of items" (click)="open(item)">
+    <article class="note-card" *ngFor="let item of items">
       <div class="note-icon">
         <span *ngIf="item.type === 'folder'">
           <img src="folder.svg" />
@@ -41,7 +41,7 @@
         </span>
       </div>
       <div class="note-info">
-        <div>
+        <div (click)="open(item)">
           <h4>{{ item.name }}</h4>
           <small>{{ item.type }}</small>
         </div>
@@ -77,33 +77,170 @@
   </section>
 
   <section class="note-popup" *ngIf="popup">
-    <div class="popup">
-      <header>
-        <h3>Create</h3>
-      </header>
-      <div class="popup-body">
-        <div class="option-list">
-          <label>
-            <input type="radio" name="type" value="folder" [(ngModel)]="type" />
-            <img src="folder.svg" />
-          </label>
-          <label>
-            <input type="radio" name="type" value="note" [(ngModel)]="type" />
-            <img src="file.svg" />
-          </label>
+    <div class="popup" (click)="$event.stopPropagation()">
+      <!-- Header -->
+      <header class="popup-header">
+        <div class="popup-header-left">
+          <button type="button" class="popup-back" *ngIf="type" (click)="type = null">
+            <span class="material-symbols-outlined">arrow_back</span>
+          </button>
+
+          <div>
+            <span class="popup-eyebrow">
+              {{
+                type
+                  ? (editingId ? 'Edit ' : 'New ') + (type === 'folder' ? 'Folder' : 'Note')
+                  : 'Create New'
+              }}
+            </span>
+
+            <h3>
+              {{
+                type === 'folder'
+                  ? editingId
+                    ? 'Edit folder'
+                    : 'Create a folder'
+                  : type === 'note'
+                    ? editingId
+                      ? 'Edit note'
+                      : 'Write a new note'
+                    : 'What would you like to create?'
+              }}
+            </h3>
+          </div>
         </div>
-        <input type="text" [(ngModel)]="name" placeholder="Enter Name" />
-        <ckeditor
-          *ngIf="type === 'note'"
-          [(ngModel)]="content"
-          [editor]="Editor"
-          [config]="editorConfig"
-        >
-        </ckeditor>
+
+        <button type="button" class="popup-close" (click)="closePopup()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+
+      <!-- =========================
+         SELECT TYPE
+    ========================== -->
+      <div class="popup-select" *ngIf="!type">
+        <div class="location-info">
+          <span class="material-symbols-outlined">folder_open</span>
+
+          <div>
+            <small>
+              {{ editingId ? 'Editing' : 'Creating in' }}
+            </small>
+            <strong>
+              {{ breadcrumb.length ? breadcrumb[breadcrumb.length - 1].name : 'Home' }}
+            </strong>
+          </div>
+        </div>
+
+        <div class="creation-options">
+          <!-- Folder -->
+          <button type="button" class="creation-option folder-option" (click)="type = 'folder'">
+            <div class="creation-icon">
+              <img src="folder.svg" />
+            </div>
+
+            <div class="creation-content">
+              <h4>New Folder</h4>
+
+              <p>Organize your notes and create a new folder.</p>
+            </div>
+
+            <span class="material-symbols-outlined creation-arrow"> chevron_right </span>
+          </button>
+
+          <!-- Note -->
+          <button type="button" class="creation-option note-option" (click)="type = 'note'">
+            <div class="creation-icon">
+              <img src="file.svg" />
+            </div>
+
+            <div class="creation-content">
+              <h4>New Note</h4>
+
+              <p>Capture your thoughts, ideas and important information.</p>
+            </div>
+
+            <span class="material-symbols-outlined creation-arrow"> chevron_right </span>
+          </button>
+        </div>
+
+        <div class="creation-hint">
+          <span class="material-symbols-outlined">lightbulb</span>
+          <span> Choose what you want to create. You can organize notes inside folders. </span>
+        </div>
       </div>
-      <footer>
-        <button type="button" (click)="popup = false">Cancel</button>
-        <button type="button" (click)="save()">Save</button>
+
+      <!-- =========================
+         CREATION FORM
+    ========================== -->
+      <div class="popup-create" *ngIf="type">
+        <!-- Name -->
+        <div class="creation-name">
+          <div class="creation-name-icon">
+            <img [src]="type === 'folder' ? 'folder.svg' : 'file.svg'" />
+          </div>
+
+          <div class="creation-name-field">
+            <label>
+              {{ type === 'folder' ? 'Folder Name' : 'Note Title' }}
+            </label>
+
+            <input
+              type="text"
+              [(ngModel)]="name"
+              [placeholder]="
+                type === 'folder'
+                  ? editingId
+                    ? 'Enter folder name'
+                    : 'Enter folder name'
+                  : editingId
+                    ? 'Enter note title'
+                    : 'Enter note title'
+              "
+              autofocus
+            />
+          </div>
+        </div>
+
+        <!-- Note editor -->
+        <div class="note-editor-container" *ngIf="type === 'note'">
+          <div class="editor-label">
+            <span class="material-symbols-outlined">edit_note</span>
+            <span>Note Content</span>
+          </div>
+
+          <ckeditor [(ngModel)]="content" [editor]="Editor" [config]="editorConfig"> </ckeditor>
+        </div>
+
+        <!-- Folder info -->
+        <div class="folder-info" *ngIf="type === 'folder'">
+          <span class="material-symbols-outlined"> info </span>
+
+          <div>
+            <strong>About this folder</strong>
+
+            <p>You can add notes and other folders inside this folder later.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="popup-footer" *ngIf="type">
+        <button type="button" class="cancel-btn" (click)="closePopup()">Cancel</button>
+        <button type="button" class="save-btn" [disabled]="!name.trim()" (click)="save()">
+          <span class="material-symbols-outlined">
+            {{ editingId ? 'save' : type === 'folder' ? 'create_new_folder' : 'note_add' }}
+          </span>
+          {{
+            editingId
+              ? type === 'folder'
+                ? 'Update Folder'
+                : 'Update Note'
+              : type === 'folder'
+                ? 'Create Folder'
+                : 'Create Note'
+          }}
+        </button>
       </footer>
     </div>
   </section>

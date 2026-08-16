@@ -1,1 +1,179 @@
-<p>profile works!</p>
+<section class="profile-page">
+  <!-- =========================
+       PROFILE HEADER
+  ========================== -->
+
+  <header class="profile-header">
+    <div class="profile-header-content">
+      <div class="profile-avatar">
+        <span class="material-symbols-outlined"> account_circle </span>
+      </div>
+
+      <div class="profile-heading">
+        <span class="profile-eyebrow"> My Profile </span>
+
+        <h1>
+          {{ userName }}
+        </h1>
+
+        <p>
+          {{ email }}
+        </p>
+      </div>
+    </div>
+
+    <div class="profile-header-action">
+      <button *ngIf="!isEditing" type="button" class="edit-btn" (click)="startEditing()">
+        <span class="material-symbols-outlined"> edit </span>
+
+        Edit Profile
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================
+       PROFILE CONTENT
+  ========================== -->
+
+  <div class="profile-layout">
+    <!-- ACCOUNT CARD -->
+
+    <article class="profile-card account-card">
+      <div class="card-heading">
+        <div class="heading-icon">
+          <span class="material-symbols-outlined"> person </span>
+        </div>
+
+        <div>
+          <h2>Personal Information</h2>
+
+          <p>Manage your profile information.</p>
+        </div>
+      </div>
+
+      <div class="profile-form">
+        <!-- NAME -->
+
+        <div class="profile-field">
+          <label> Name </label>
+
+          <div class="field-wrapper" [class.editing]="isEditing">
+            <span class="material-symbols-outlined field-icon"> person </span>
+
+            <input
+              type="text"
+              [(ngModel)]="userName"
+              [readonly]="!isEditing"
+              placeholder="Enter your name"
+            />
+          </div>
+        </div>
+
+        <!-- EMAIL -->
+
+        <div class="profile-field">
+          <label> Email Address </label>
+
+          <div class="field-wrapper">
+            <span class="material-symbols-outlined field-icon"> mail </span>
+
+            <input type="email" [value]="email" readonly />
+
+            <span class="material-symbols-outlined readonly-icon" title="Email cannot be changed">
+              lock
+            </span>
+          </div>
+
+          <small> Your email address is managed by your account. </small>
+        </div>
+
+        <!-- ROLE -->
+
+        <div class="profile-field">
+          <label> Account Role </label>
+
+          <div class="role-display">
+            <span class="material-symbols-outlined"> admin_panel_settings </span>
+
+            <strong>
+              {{ role }}
+            </strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- EDIT ACTIONS -->
+
+      <footer class="profile-actions" *ngIf="isEditing">
+        <button type="button" class="cancel-btn" (click)="cancelEditing()">Cancel</button>
+
+        <button
+          type="button"
+          class="save-btn"
+          [disabled]="!userName.trim()"
+          (click)="saveProfile()"
+        >
+          <span class="material-symbols-outlined"> save </span>
+
+          Save Changes
+        </button>
+      </footer>
+    </article>
+
+    <!-- ACCOUNT SUMMARY -->
+
+    <aside class="profile-card account-summary">
+      <div class="summary-heading">
+        <div class="summary-avatar">
+          <span class="material-symbols-outlined"> account_circle </span>
+        </div>
+
+        <div>
+          <strong>
+            {{ userName }}
+          </strong>
+
+          <small>
+            {{ role }}
+          </small>
+        </div>
+      </div>
+
+      <div class="summary-divider"></div>
+
+      <div class="summary-item">
+        <span class="material-symbols-outlined"> verified_user </span>
+
+        <div>
+          <small> Account Status </small>
+
+          <strong> Active </strong>
+        </div>
+      </div>
+
+      <div class="summary-item">
+        <span class="material-symbols-outlined"> email </span>
+
+        <div>
+          <small> Email </small>
+
+          <strong>
+            {{ email }}
+          </strong>
+        </div>
+      </div>
+
+      <div class="summary-item">
+        <span class="material-symbols-outlined"> badge </span>
+
+        <div>
+          <small> Role </small>
+
+          <strong>
+            {{ role }}
+          </strong>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>

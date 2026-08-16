@@ -44,7 +44,7 @@ export class Notes {
   breadcrumb: Note[] = [];
   popup = false;
   userName = '';
-  type: 'folder' | 'note' = 'folder';
+  type: 'folder' | 'note' | null = null;
   name = '';
   content = '';
   currentFolderId: string | null = null;
@@ -173,35 +173,51 @@ export class Notes {
   createNote() {
     this.popup = true;
     this.editingId = null;
-    this.type = 'folder';
+    this.type = null;
     this.name = '';
     this.content = '';
   }
 
   async save() {
-    if (!this.name.trim()) {
-      this.showToast('Please enter a note name.', 'error');
+    if (!this.type) {
+      this.showToast('Please select what you want to create.', 'error');
       return;
     }
+
+    if (!this.name.trim()) {
+      this.showToast(
+        this.type === 'folder' ? 'Please enter a folder name.' : 'Please enter a note title.',
+        'error',
+      );
+      return;
+    }
+
     try {
       this.spinner.show();
+
       if (this.editingId) {
         await this.notesService.updateItem(this.editingId, {
           name: this.name,
           content: this.content,
           type: this.type,
         });
-        this.showToast('Note updated successfully.');
+
+        this.showToast(
+          this.type === 'folder' ? 'Folder updated successfully.' : 'Note updated successfully.',
+        );
       } else {
         if (this.type === 'folder') {
           await this.notesService.createFolder(this.name, this.currentFolderId);
+
           this.showToast('Folder created successfully.');
         } else {
           await this.notesService.createNote(this.name, this.content, this.currentFolderId);
+
           this.showToast('Note created successfully.');
         }
       }
-      this.popup = false;
+
+      this.closePopup();
       await this.loadItems();
     } catch (e) {
       console.error(e);
@@ -282,12 +298,20 @@ export class Notes {
     }
   }
 
-  edit(item: any) {
+  edit(item: Note) {
     this.popup = true;
-    this.editingId = item.id;
+    this.editingId = item.id!;
     this.type = item.type;
     this.name = item.name;
-    this.content = item.content;
+    this.content = item.content || '';
+  }
+
+  closePopup() {
+    this.popup = false;
+    this.editingId = null;
+    this.type = null;
+    this.name = '';
+    this.content = '';
   }
 
   getNoteContent(content: string): SafeHtml {

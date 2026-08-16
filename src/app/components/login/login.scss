@@ -27,6 +27,11 @@
       background: linear-gradient(135deg, #2563eb, #7c3aed);
       color: #fff;
 
+      img {
+        width: 8rem;
+        border-radius: 1rem;
+      }
+
       span {
         font-size: 3.2rem;
       }
@@ -176,7 +181,7 @@
 }
 
 .password-toggle {
-  display: grid !important; 
+  display: grid !important;
   place-items: center;
   width: 3.8rem !important;
   height: 3.8rem !important;

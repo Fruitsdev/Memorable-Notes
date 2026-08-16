@@ -15,9 +15,7 @@ import { Authentication } from './layout/authentication/authentication';
 import { Screens } from './layout/screens/screens';
 import { Login } from './components/login/login';
 import { ForgotPin } from './components/forgot-pin/forgot-pin';
-import { Dashboard } from './components/dashboard/dashboard';
 import { Notes } from './components/notes/notes';
-import { Settings } from './components/settings/settings';
 import { Bookmarks } from './components/bookmarks/bookmarks';
 import { Profile } from './components/profile/profile';
 import { Expense } from './components/expense/expense';
@@ -39,9 +37,7 @@ import { ExpenseDashboard } from './components/expense-dashboard/expense-dashboa
   declarations: [
     App,
     Login,
-    Dashboard,
     Notes,
-    Settings,
     ForgotPin,
     Authentication,
     Screens,
