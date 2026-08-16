@@ -1,0 +1,662 @@
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  h1 {
+    font-size: 2.8rem;
+    font-weight: 700;
+    color: var(--clr-heading);
+  }
+
+  p {
+    margin-top: 0.4rem;
+    color: var(--clr-body);
+    font-size: 1.4rem;
+  }
+}
+
+/* Summary Cards */
+.dashboard-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.4rem;
+  margin-bottom: 2rem;
+
+  .summary-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--clr-surface);
+    border: 0.1rem solid var(--clr-border);
+    box-shadow: 0 0.2rem 0.2rem rgba(0, 0, 0, 0.091);
+    border-radius: 1.8rem;
+    transition: 0.25s ease;
+
+    &:hover {
+      transform: translateY(-0.3rem);
+    }
+
+    span.material-symbols-outlined {
+      width: 5rem;
+      height: 5rem;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      font-size: 2.8rem;
+      color: #fff;
+    }
+
+    div {
+      flex: 1;
+
+      small {
+        display: block;
+        margin-bottom: 1rem;
+        color: var(--clr-body);
+        font-size: 1.2rem;
+      }
+
+      h3 {
+        font-family: 'Bricolage Grotesque', sans-serif;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--clr-heading);
+      }
+    }
+  }
+
+  .primary span {
+    background: #3b82f6;
+  }
+
+  .success span {
+    background: #10b981;
+  }
+
+  .warning span {
+    background: #f59e0b;
+  }
+
+  .danger span {
+    background: #ef4444;
+  }
+}
+
+/* Dashboard Sections */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+}
+
+.dashboard-card {
+  background: var(--clr-surface);
+  border: 0.1rem solid var(--clr-border);
+  border-radius: 1.8rem;
+  overflow: hidden;
+}
+
+.dashboard-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.8rem 2rem;
+  border-bottom: 0.1rem solid var(--clr-border);
+
+  h3 {
+    font-size: 1.8rem;
+    color: var(--clr-heading);
+  }
+
+  a {
+    color: var(--clr-primary);
+    text-decoration: none;
+    font-size: 1.3rem;
+  }
+}
+
+.dashboard-card-body {
+  padding: 2rem;
+  min-height: 28rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+/* List Item */
+.dashboard-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2rem 0;
+  border-bottom: 0.1rem solid var(--clr-border);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  h4 {
+    font-size: 1.5rem;
+    color: var(--clr-heading);
+  }
+
+  small {
+    color: var(--clr-body);
+  }
+
+  strong {
+    color: var(--clr-primary);
+    font-size: 1.5rem;
+  }
+}
+
+/* Empty State */
+.empty-dashboard {
+  height: 20rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  color: var(--clr-body);
+
+  span {
+    font-size: 4rem;
+    opacity: 0.5;
+  }
+
+  p {
+    font-size: 1.4rem;
+  }
+}
+
+.today-tasks {
+  background: var(--clr-surface);
+  border: 0.1rem solid var(--clr-border);
+  border-radius: 1.8rem;
+  padding: 2rem;
+  margin: 2rem 0;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+
+  h2 {
+    font-size: 2rem;
+  }
+
+  small {
+    color: var(--clr-body);
+  }
+}
+
+.task-card {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  padding: 1.6rem 0;
+  border-bottom: 0.1rem solid var(--clr-border);
+
+  &:last-child {
+    border: none;
+  }
+
+  > span {
+    font-size: 3rem;
+    color: var(--clr-primary);
+  }
+}
+
+.task-content {
+  flex: 1;
+
+  h3 {
+    font-size: 1.5rem;
+  }
+
+  small {
+    color: var(--clr-body);
+  }
+}
+
+.task-right {
+  text-align: right;
+
+  strong {
+    display: block;
+    font-size: 1.6rem;
+  }
+}
+
+.badge {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.3rem 1rem;
+  border-radius: 999px;
+  font-size: 1.2rem;
+  background: #eee;
+}
+
+.high .badge {
+  background: #ffe5e5;
+  color: #d32f2f;
+}
+
+.medium .badge {
+  background: #fff4d6;
+  color: #f57c00;
+}
+
+.low .badge {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+/* Report Toolbar */
+.report-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  margin-bottom: 2rem;
+
+  select,
+  button {
+    height: 4.6rem;
+    border-radius: 1.2rem;
+    border: 0.1rem solid var(--clr-border);
+    font-size: 1.4rem;
+    transition: 0.25s ease;
+  }
+
+  select {
+    min-width: 22rem;
+    padding: 0 1.6rem;
+    background: var(--clr-surface);
+    color: var(--clr-heading);
+    cursor: pointer;
+
+    &:focus {
+      outline: none;
+      border-color: var(--clr-primary);
+    }
+  }
+}
+
+/* Report */
+
+#expenseReport {
+  background: var(--clr-surface);
+  border: 0.1rem solid var(--clr-border);
+  border-radius: 1.8rem;
+  overflow: hidden;
+  margin-bottom: 2.4rem;
+}
+
+/* ==========================================================
+   Table
+========================================================== */
+
+#expenseReport table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#expenseReport thead {
+  background: var(--clr-background-secondary, #f8fafc);
+
+  th {
+    padding: 1.6rem;
+    text-align: left;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--clr-heading);
+    border-bottom: 0.1rem solid var(--clr-border);
+    white-space: nowrap;
+  }
+}
+
+#expenseReport tbody tr {
+  transition: 0.25s ease;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.03);
+  }
+
+  &:not(:last-child) {
+    border-bottom: 0.1rem solid var(--clr-border);
+  }
+}
+
+#expenseReport tbody td {
+  padding: 1.6rem;
+  font-size: 1.4rem;
+  color: var(--clr-body);
+  vertical-align: middle;
+}
+
+/* ==========================================================
+   Category Badge
+========================================================== */
+
+#expenseReport tbody td:first-child {
+  font-weight: 600;
+  color: var(--clr-heading);
+}
+
+/* ==========================================================
+   Status Badge
+========================================================== */
+
+#expenseReport tbody td:last-child {
+  font-weight: 600;
+}
+
+#expenseReport tbody tr td:last-child {
+  text-transform: capitalize;
+}
+
+.status-paid {
+  color: #16a34a;
+}
+
+.status-pending {
+  color: #d97706;
+}
+
+.status-overdue {
+  color: #dc2626;
+}
+
+.status-completed {
+  color: #2563eb;
+}
+
+/* ==========================================================
+   Currency Columns
+========================================================== */
+
+#expenseReport tbody td:nth-child(5),
+#expenseReport tbody td:nth-child(6),
+#expenseReport tbody td:nth-child(7) {
+  font-weight: 600;
+  color: var(--clr-heading);
+}
+
+.expense-calendar {
+  max-width: 44rem;
+  margin-top: 2.4rem;
+  padding: 2rem;
+  border: 0.1rem solid var(--clr-border);
+  border-radius: 2rem;
+  background: var(--clr-surface);
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+
+  h2 {
+    font-size: 2rem;
+    color: var(--clr-heading);
+  }
+
+  button {
+    width: 4rem;
+    height: 4rem;
+    border: none;
+    border-radius: 1rem;
+    background: transparent;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--clr-background);
+    }
+  }
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 1rem;
+
+  div {
+    text-align: center;
+    font-weight: 700;
+    color: var(--clr-body);
+    padding: 1rem;
+  }
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1rem;
+}
+
+.calendar-day {
+  aspect-ratio: 1;
+  border: 0.1rem solid var(--clr-border);
+  border-radius: 1.4rem;
+  background: var(--clr-background);
+  padding: 1rem;
+  transition: 0.25s;
+
+  &:hover {
+    border-color: var(--clr-primary);
+  }
+
+  .date-number {
+    font-weight: 700;
+    color: var(--clr-heading);
+    font-size: 1.5rem;
+  }
+}
+
+.calendar-day {
+  position: relative;
+  cursor: pointer;
+}
+
+.calendar-event {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  padding: 1.6rem 0;
+  border-bottom: 0.1rem solid var(--clr-border);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.event-icon {
+  width: 5rem;
+  height: 5rem;
+  border-radius: 1.4rem;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  flex-shrink: 0;
+
+  span {
+    font-size: 2.4rem;
+  }
+}
+
+.event-content {
+  flex: 1;
+
+  h3 {
+    margin: 0;
+    font-size: 1.6rem;
+    color: var(--clr-heading);
+  }
+
+  small {
+    display: block;
+    margin-top: 0.4rem;
+    color: var(--clr-body);
+  }
+}
+
+.event-type {
+  display: inline-block;
+  margin-top: 0.8rem;
+  padding: 0.3rem 1rem;
+  border-radius: 10rem;
+  background: var(--clr-background);
+  font-size: 1.2rem;
+}
+
+.calendar-event strong {
+  font-size: 1.8rem;
+  color: var(--clr-primary);
+}
+
+.popup-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  strong {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 2rem;
+    color: var(--clr-primary);
+  }
+}
+
+.calendar-day {
+  transition: 0.25s;
+  position: relative;
+  cursor: pointer;
+
+  &:hover {
+    transform: scale(1.04);
+  }
+}
+
+.calendar-day.today {
+  border: 2px solid var(--clr-primary);
+}
+
+.calendar-day.has-events {
+  background: rgba(37, 99, 235, 0.04);
+}
+
+.calendar-day.overdue {
+  border: 2px solid #ef4444;
+}
+
+.event-dots {
+  position: absolute;
+  right: 0.2rem;
+  top: 0.8rem;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.3rem;
+
+  span {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+  }
+}
+
+.calendar-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2rem;
+  margin-bottom: 2rem;
+
+  button {
+    width: 4rem;
+    height: 4rem;
+    border: none;
+    border-radius: 1rem;
+    cursor: pointer;
+    background: var(--clr-surface);
+  }
+
+  h2 {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+  }
+
+  .today-btn {
+    width: auto;
+
+    padding-inline: 2rem;
+
+    background: var(--clr-primary);
+
+    color: white;
+  }
+}
+
+/* Responsive */
+@media (max-width: 950px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .report-toolbar {
+    flex-wrap: wrap;
+
+    select {
+      flex: 1;
+      min-width: 18rem;
+    }
+
+    button {
+      width: fit-content;
+      margin-left: 0;
+    }
+  }
+
+  #expenseReport {
+    overflow-x: auto;
+
+    table {
+      min-width: 90rem;
+    }
+  }
+}
+
+@media (max-width: 550px) {
+  .calendar-toolbar {
+    justify-content: center;
+    gap: 1rem;
+
+    h2 {
+      font-size: 1.6rem;
+    }
+  }
+
+  .calendar-day {
+    .date-number {
+      font-size: 1.2rem !important;
+    }
+  }
+
+  .expense-calendar {
+    padding: 1rem !important;
+  }
+
+  .calendar-grid {
+    gap: 0.6rem !important;
+  }
+}

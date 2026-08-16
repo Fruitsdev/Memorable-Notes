@@ -1,0 +1,110 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Notes
+    match /notes/{noteId} {
+      allow read, write: if request.auth != null &&
+        request.auth.uid == resource.data.userId;
+
+      allow create: if request.auth != null &&
+        request.auth.uid == request.resource.data.userId;
+    }
+
+    // Bookmark Categories
+    match /bookmarkCategories/{categoryId} {
+      allow read, write: if request.auth != null &&
+        request.auth.uid == resource.data.userId;
+
+      allow create: if request.auth != null &&
+        request.auth.uid == request.resource.data.userId;
+    }
+
+    // Bookmarks
+    match /bookmarks/{bookmarkId} {
+      allow read, write: if request.auth != null &&
+        request.auth.uid == resource.data.userId;
+      allow create: if request.auth != null &&
+        request.auth.uid == request.resource.data.userId;
+    }
+
+    // Subscription
+    match /subscriptions/{document} {
+      allow read, update, delete: if
+        request.auth != null &&
+        request.auth.uid == resource.data.userId;
+      allow create: if
+        request.auth != null &&
+        request.auth.uid == request.resource.data.userId;
+    }
+
+    // Daily Expense
+    match /dailyExpenses/{document} {
+      allow read, update, delete: if
+        request.auth != null &&
+        request.auth.uid == resource.data.userId;
+      allow create: if
+        request.auth != null &&
+        request.auth.uid == request.resource.data.userId;
+    }
+
+    // Emi
+    match /emis/{document} {
+      allow read, update, delete: if
+        request.auth != null &&
+        request.auth.uid == resource.data.userId;
+      allow create: if
+        request.auth != null &&
+        request.auth.uid == request.resource.data.userId;
+    }
+
+    // Payment History
+    match /paymentHistory/{document} {
+      allow read, update, delete: if
+        request.auth != null &&
+        request.auth.uid == resource.data.userId;
+      allow create: if
+        request.auth != null &&
+        request.auth.uid == request.resource.data.userId;
+    }
+    
+    // Loans
+    match /loans/{document} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == request.resource.data.userId;
+      allow read, update, delete: if request.auth != null
+        && request.auth.uid == resource.data.userId;
+    }
+
+		// Loans Payment
+		match /loan-payments/{document} {
+  		allow create: if request.auth != null
+    		&& request.auth.uid == request.resource.data.userId;
+  		allow read, update, delete: if request.auth != null
+    		&& request.auth.uid == resource.data.userId;
+		}
+    
+    // Budgets
+		match /budgets/{document} {
+  		allow create: if request.auth != null
+    		&& request.auth.uid == request.resource.data.userId;
+  		allow read, update, delete: if request.auth != null
+    		&& request.auth.uid == resource.data.userId;
+		}
+
+		// Budget History
+		match /budget-history/{document} {
+  		allow create: if request.auth != null
+    		&& request.auth.uid == request.resource.data.userId;
+  		allow read, update, delete: if request.auth != null
+    		&& request.auth.uid == resource.data.userId;
+		}
+
+    // Users
+    match /users/{userId} {
+      allow read, write: if request.auth != null &&
+        request.auth.uid == userId;
+    }
+  }
+}

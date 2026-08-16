@@ -1,0 +1,37 @@
+<section class="app-admin">
+  <nav class="app-admin-nav">
+    <div class="nav-links">
+      <a routerLink="dashboard" routerLinkActive="active-nav-link">
+        <span class="material-symbols-outlined"> area_chart </span>
+        <span class="nav-txt">Dashboard</span>
+      </a>
+      <a routerLink="notes" routerLinkActive="active-nav-link">
+        <span class="material-symbols-outlined"> note_stack </span>
+        <span class="nav-txt">Note</span>
+      </a>
+      <a routerLink="bookmarks" routerLinkActive="active-nav-link">
+        <span class="material-symbols-outlined"> bookmark </span>
+        <span class="nav-txt">Bookmark</span>
+      </a>
+      <a routerLink="expense" routerLinkActive="active-nav-link">
+        <span class="material-symbols-outlined"> receipt_long </span>
+        <span class="nav-txt">Expense</span>
+      </a>
+      <a routerLink="profile" routerLinkActive="active-nav-link">
+        <span class="material-symbols-outlined"> face </span>
+        <span class="nav-txt">Profile</span>
+      </a>
+    </div>
+    <div class="nav-btns">
+      <button type="button">
+        <span class="material-symbols-outlined"> dark_mode </span>
+      </button>
+      <button type="button" (click)="logout()">
+        <span class="material-symbols-outlined"> logout </span>
+      </button>
+    </div>
+  </nav>
+  <div class="app-admin-content">
+    <router-outlet></router-outlet>
+  </div>
+</section>

@@ -1,0 +1,56 @@
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.6rem 0;
+  border-bottom: 0.1rem solid var(--clr-border);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  strong {
+    font-size: 1.5rem;
+  }
+
+  small {
+    color: var(--clr-text-light);
+  }
+}
+
+// History
+.status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  border-radius: 2rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.status.paid {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status.paid-late {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.status.pending {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.status.skipped {
+  background: #e5e7eb;
+  color: #6b7280;
+}

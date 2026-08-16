@@ -1,0 +1,211 @@
+<section class="budget">
+  <div class="budget-header">
+    <div class="budget-summary">
+      <article class="summary-card danger">
+        <span class="material-symbols-outlined"> account_balance_wallet </span>
+        <div>
+          <small>Remaining</small>
+          <h3>₹{{ remainingBudget }}</h3>
+        </div>
+      </article>
+      <article class="summary-card success">
+        <span class="material-symbols-outlined"> check_circle </span>
+        <div>
+          <small>Today's</small>
+          <h3>₹{{ todayBudget }}</h3>
+        </div>
+      </article>
+      <article class="summary-card warning">
+        <span class="material-symbols-outlined"> schedule </span>
+        <div>
+          <small>Active</small>
+          <h3>{{ activeBudgets }}</h3>
+        </div>
+      </article>
+      <article class="summary-card primary">
+        <span class="material-symbols-outlined"> subscriptions </span>
+        <div>
+          <small>Completed</small>
+          <h3>{{ completedBudgets }}</h3>
+        </div>
+      </article>
+    </div>
+    <div class="header-right">
+      <div class="budget-search">
+        <input
+          type="text"
+          placeholder="Search Budget..."
+          [(ngModel)]="searchBudget"
+          (input)="filterBudgets()"
+        />
+        <select [(ngModel)]="searchPerson" (change)="filterBudgets()">
+          <option value="">All Persons</option>
+          <option *ngFor="let person of persons" [value]="person">
+            {{ person }}
+          </option>
+        </select>
+      </div>
+      <button class="primary-btn" (click)="openBudgetPopup()">
+        <span class="material-symbols-outlined"> add </span> Budget
+      </button>
+    </div>
+  </div>
+
+  <div class="content-card-grid">
+    <article class="content-card" *ngFor="let budget of filteredBudgets">
+      <div class="card-top">
+        <div class="card-top-01">
+          <h3>{{ budget.name }}</h3>
+          <small>{{ budget.person }}</small>
+        </div>
+        <div class="card-top-02">
+          <span class="status" [class.completed]="budget.status === 'Completed'">
+            {{ budget.status }}
+          </span>
+        </div>
+      </div>
+      <div class="card-middle">
+        <div>
+          <small>Total Budget</small>
+          <strong>₹{{ budget.totalBudget }}</strong>
+        </div>
+        <div>
+          <small>Remaining</small>
+          <strong>₹{{ budget.remainingBudget }}</strong>
+        </div>
+        <div>
+          <small>Daily Budget</small>
+          <strong>₹{{ budget.dailyBudget }}</strong>
+        </div>
+        <div>
+          <small>Duration</small>
+          <strong>{{ budget.startDate }} - {{ budget.endDate }}</strong>
+        </div>
+        <div>
+          <small>Progress</small>
+          <strong>
+            {{ budget.completedDays }}
+            /
+            {{ budget.totalDays }}
+            Days
+          </strong>
+        </div>
+      </div>
+      <div class="card-bottom">
+        <div></div>
+        <div class="card-actions">
+          <button
+            (click)="openCompletePopup(budget)"
+            [disabled]="budget.status === 'Completed'"
+            title="Complete Today"
+          >
+            <span class="material-symbols-outlined">check_circle</span>
+          </button>
+          <button (click)="openHistory(budget)" title="History">
+            <span class="material-symbols-outlined">history</span>
+          </button>
+          <button (click)="openBudgetPopup(budget)" title="Edit">
+            <span class="material-symbols-outlined">edit</span>
+          </button>
+          <button (click)="deleteBudget(budget)" title="Delete">
+            <span class="material-symbols-outlined">delete</span>
+          </button>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<div class="popup-overlay" *ngIf="budgetPopup">
+  <div class="popup">
+    <div class="popup-header">
+      <h2>{{ editingBudgetId ? 'Edit Budget' : 'Add Budget' }}</h2>
+      <button (click)="closeBudgetPopup()">
+        <span class="material-symbols-outlined"> close </span>
+      </button>
+    </div>
+    <div class="popup-body">
+      <div class="form-group">
+        <label>Person</label>
+        <input type="text" placeholder="Person" [(ngModel)]="budgetPerson" />
+      </div>
+      <div class="form-group">
+        <label>Budget Name</label>
+        <input type="text" placeholder="Budget Name" [(ngModel)]="budgetName" />
+      </div>
+      <div class="form-group">
+        <label>Budget Amount</label>
+        <input type="number" placeholder="Budget Amount" [(ngModel)]="budgetAmount" />
+      </div>
+      <div class="form-group">
+        <label>Daily Budget</label>
+        <input type="number" placeholder="Daily Budget" [(ngModel)]="dailyBudget" />
+      </div>
+      <div class="form-group">
+        <label>Start Date</label>
+        <input type="date" [(ngModel)]="budgetStartDate" />
+      </div>
+      <div class="form-group">
+        <label>To Date</label>
+        <input type="date" [(ngModel)]="budgetEndDate" />
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea rows="4" placeholder="Notes" [(ngModel)]="budgetNotes"></textarea>
+      </div>
+    </div>
+    <div class="popup-footer">
+      <button class="secondary-btn" (click)="closeBudgetPopup()">Cancel</button>
+      <button class="primary-btn" (click)="saveBudget()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="popup-overlay" *ngIf="completePopup">
+  <div class="popup">
+    <div class="popup-header">
+      <h2>Today's Expense</h2>
+      <button (click)="closeCompletePopup()">
+        <span class="material-symbols-outlined"> close </span>
+      </button>
+    </div>
+    <div class="popup-body">
+      <p>
+        Planned Amount
+        <strong> ₹{{ selectedBudget?.dailyBudget }} </strong>
+      </p>
+      <div class="form-group">
+        <label>Today Amount</label>
+        <input type="number" [(ngModel)]="todayAmount" />
+      </div>
+    </div>
+    <div class="popup-footer">
+      <button (click)="completeTodayBudget()" class="primary-btn">Save</button>
+      <button (click)="skipToday()" class="primary-btn">Skip Today</button>
+      <button (click)="closeCompletePopup()" class="secondary-btn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="popup-overlay" *ngIf="historyPopup">
+  <div class="popup">
+    <div class="popup-header">
+      <h2>{{ selectedBudget?.name }}</h2>
+      <button (click)="closeHistory()">
+        <span class="material-symbols-outlined"> close </span>
+      </button>
+    </div>
+    <div class="popup-body">
+      <div class="history-item" *ngFor="let item of history">
+        <h4>{{ item.date }}</h4>
+        <p>Planned : ₹{{ item.plannedAmount }}</p>
+        <p>Actual : ₹{{ item.actualAmount }}</p>
+        <p>Remaining : ₹{{ item.remainingBudget }}</p>
+        <span>{{ item.status }}</span>
+      </div>
+    </div>
+    <div class="popup-footer">
+      <button (click)="closeHistory()" class="secondary-btn">Close</button>
+    </div>
+  </div>
+</div>

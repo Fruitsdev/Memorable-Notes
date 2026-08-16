@@ -1,0 +1,192 @@
+<section class="dashboard-summary">
+  <article class="summary-card primary">
+    <span class="material-symbols-outlined"> account_balance_wallet </span>
+    <div>
+      <small>Total Amount</small>
+      <h3>₹{{ summaryTotal }}</h3>
+    </div>
+  </article>
+  <article class="summary-card success">
+    <span class="material-symbols-outlined"> payments </span>
+    <div>
+      <small>Total Paid</small>
+      <h3>₹{{ summaryPaid }}</h3>
+    </div>
+  </article>
+  <article class="summary-card warning">
+    <span class="material-symbols-outlined"> pending_actions </span>
+    <div>
+      <small>Pending</small>
+      <h3>₹{{ summaryPending }}</h3>
+    </div>
+  </article>
+  <article class="summary-card danger">
+    <span class="material-symbols-outlined"> receipt_long </span>
+    <div>
+      <small>Records</small>
+      <h3>{{ summaryRecords }}</h3>
+    </div>
+  </article>
+</section>
+
+<section class="report-toolbar">
+  <select [(ngModel)]="searchCategory" (change)="filterReport()">
+    <option value="">All Categories</option>
+    <option value="Subscription">Subscriptions</option>
+    <option value="Loan">Loans</option>
+    <option value="Budget">Budgets</option>
+  </select>
+  <select [(ngModel)]="searchPerson" (change)="filterReport()">
+    <option value="">All Persons</option>
+    <option *ngFor="let person of persons" [value]="person">
+      {{ person }}
+    </option>
+  </select>
+  <select [(ngModel)]="searchPaymentMode" (change)="filterReport()">
+    <option value="">All Payment Modes</option>
+    <option *ngFor="let mode of paymentModes" [value]="mode">
+      {{ mode }}
+    </option>
+  </select>
+  <button (click)="exportPNG()" class="primary-btn">
+    <span class="material-symbols-outlined"> download </span>
+    Export PNG
+  </button>
+</section>
+
+<div id="expenseReport">
+  <table>
+    <thead>
+      <tr>
+        <th>Category</th>
+        <th>Person</th>
+        <th>Name</th>
+        <th>Payment</th>
+        <th>Total</th>
+        <th>Paid</th>
+        <th>Pending</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let item of filteredReportData">
+        <td>{{ item.category }}</td>
+        <td>{{ item.person }}</td>
+        <td>{{ item.title }}</td>
+        <td>{{ item.paymentMode }}</td>
+        <td>₹{{ item.total }}</td>
+        <td>₹{{ item.paid }}</td>
+        <td>₹{{ item.pending }}</td>
+        <td>
+          <span
+            [ngClass]="{
+              'status-paid': item.status === 'Paid',
+              'status-pending': item.status === 'Pending',
+              'status-overdue': item.status === 'Overdue',
+              'status-completed': item.status === 'Completed',
+            }"
+          >
+            {{ item.status }}
+          </span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<section class="expense-calendar">
+  <section class="calendar-toolbar">
+    <button (click)="previousMonth()">
+      <span class="material-symbols-outlined"> chevron_left </span>
+    </button>
+    <h2>
+      {{ monthNames[currentMonth] }}
+      {{ currentYear }}
+    </h2>
+    <button (click)="nextMonth()">
+      <span class="material-symbols-outlined"> chevron_right </span>
+    </button>
+    <button class="today-btn" (click)="goToToday()">Today</button>
+  </section>
+  <section class="calendar-weekdays">
+    <div *ngFor="let day of weekDays">
+      {{ day }}
+    </div>
+  </section>
+  <section class="calendar-grid">
+    <article
+      class="calendar-day"
+      *ngFor="let day of calendarDays"
+      (click)="openCalendarPopup(day)"
+      [class.today]="day.date === today"
+      [class.has-events]="day.events.length"
+      [class.overdue]="isOverdue(day)"
+    >
+      <span class="date-number">
+        {{ day.day || '' }}
+      </span>
+      <div class="event-dots" *ngIf="day.events.length">
+        <span *ngFor="let event of day.events" [style.background]="event.color"> </span>
+      </div>
+    </article>
+  </section>
+</section>
+
+<section class="popup-overlay" *ngIf="calendarPopup">
+  <div class="popup">
+    <header class="popup-header">
+      <div>
+        <h2>{{ selectedDate | date: 'dd MMMM yyyy' }}</h2>
+        <small>{{ selectedDateEvents.length }} Event(s)</small>
+      </div>
+
+      <button (click)="closeCalendarPopup()">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </header>
+
+    <div class="popup-body">
+      <article class="calendar-event" *ngFor="let event of selectedDateEvents">
+        <div class="event-icon" [style.background]="event.color">
+          <span class="material-symbols-outlined">
+            {{
+              event.type === 'Subscription'
+                ? 'subscriptions'
+                : event.type === 'Loan'
+                  ? 'account_balance'
+                  : 'savings'
+            }}
+          </span>
+        </div>
+
+        <div class="event-content">
+          <h3>{{ event.title }}</h3>
+
+          <small>
+            {{ event.subtitle }}
+          </small>
+
+          <small>
+            {{ event.date | date: 'EEEE, dd MMM yyyy' }}
+          </small>
+
+          <span class="event-type">
+            {{ event.type }}
+          </span>
+        </div>
+
+        <strong> ₹{{ event.amount }} </strong>
+      </article>
+    </div>
+
+    <footer class="popup-footer">
+      <div>
+        Total
+
+        <strong> ₹{{ getPopupTotal() }} </strong>
+      </div>
+
+      <button class="primary-btn" (click)="closeCalendarPopup()">Close</button>
+    </footer>
+  </div>
+</section>

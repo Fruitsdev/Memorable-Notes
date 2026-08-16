@@ -1,0 +1,37 @@
+<section class="expense">
+  <div class="expense-tabs-wrapper">
+    <button class="scroll-btn left" *ngIf="showLeftArrow" (click)="scrollTabs('left')">
+      <span class="material-symbols-outlined"> chevron_left </span>
+    </button>
+
+    <nav #tabsContainer class="expense-tabs" (scroll)="checkScroll()">
+      <button routerLink="dashboard" routerLinkActive="active">
+        <span class="material-symbols-outlined">dashboard</span>
+        <span class="tab-text">Dashboard</span>
+      </button>
+
+      <button routerLink="subscription" routerLinkActive="active">
+        <span class="material-symbols-outlined">subscriptions</span>
+        <span class="tab-text">Subscriptions</span>
+      </button>
+
+      <button routerLink="loan" routerLinkActive="active">
+        <span class="material-symbols-outlined">account_balance</span>
+        <span class="tab-text">Loans</span>
+      </button>
+
+      <button routerLink="budget" routerLinkActive="active">
+        <span class="material-symbols-outlined">savings</span>
+        <span class="tab-text">Budget</span>
+      </button>
+    </nav>
+
+    <button class="scroll-btn right" *ngIf="showRightArrow" (click)="scrollTabs('right')">
+      <span class="material-symbols-outlined"> chevron_right </span>
+    </button>
+  </div>
+
+  <section class="expense-content">
+    <router-outlet></router-outlet>
+  </section>
+</section>

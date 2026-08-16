@@ -1,0 +1,276 @@
+<header class="loan-header">
+  <div class="loan-summary">
+    <article class="summary-card danger">
+      <span class="material-symbols-outlined"> account_balance_wallet </span>
+      <div>
+        <small>Need To Pay</small>
+        <h3>₹{{ totalNeedToPay }}</h3>
+      </div>
+    </article>
+
+    <article class="summary-card success">
+      <span class="material-symbols-outlined"> payments </span>
+      <div>
+        <small>Total Paid</small>
+        <h3>₹{{ totalPaid }}</h3>
+      </div>
+    </article>
+
+    <article class="summary-card warning">
+      <span class="material-symbols-outlined"> account_balance </span>
+      <div>
+        <small>Active Loans</small>
+        <h3>{{ activeLoans }}</h3>
+      </div>
+    </article>
+
+    <article class="summary-card primary">
+      <span class="material-symbols-outlined"> task_alt </span>
+      <div>
+        <small>Completed</small>
+        <h3>{{ completedLoans }}</h3>
+      </div>
+    </article>
+  </div>
+
+  <div class="header-right">
+    <div class="loan-search">
+      <span class="material-symbols-outlined"> search </span>
+      <input
+        type="text"
+        placeholder="Search loan..."
+        [(ngModel)]="searchLoan"
+        (input)="filterLoans()"
+      />
+      <select [(ngModel)]="searchPerson" (change)="filterLoans()">
+        <option value="">All Persons</option>
+        <option *ngFor="let person of persons" [value]="person">
+          {{ person }}
+        </option>
+      </select>
+    </div>
+    <button class="primary-btn" (click)="openLoanPopup()">
+      <span class="material-symbols-outlined"> add </span>
+      Loan
+    </button>
+  </div>
+</header>
+
+<section class="content-card-grid">
+  <article class="content-card" *ngFor="let loan of filteredLoans">
+    <div class="card-top">
+      <div class="card-top-01">
+        <h3>{{ loan.name }}</h3>
+        <p>
+          <small>{{ loan.person }}</small>
+          <small>|</small>
+          <small>{{ loan.bank }}</small>
+        </p>
+      </div>
+      <div class="card-top-02">
+        <span class="status" [ngClass]="loan.status.toLowerCase()">
+          {{ loan.status }}
+        </span>
+      </div>
+    </div>
+    <div class="card-middle">
+      <div>
+        <small>Monthly EMI</small>
+        <strong>₹{{ loan.emiAmount }}</strong>
+      </div>
+      <div>
+        <small>Total Amount</small>
+        <strong>₹{{ loan.totalAmount }}</strong>
+      </div>
+      <div>
+        <small>Interest</small>
+        <strong>{{ loan.interest }}%</strong>
+      </div>
+      <div>
+        <small>Start Date</small>
+        <strong>{{ loan.startDate }}</strong>
+      </div>
+      <div>
+        <small>End Date</small>
+        <strong>{{ loan.endDate }}</strong>
+      </div>
+      <div>
+        <small>Next Due</small>
+        <strong>{{ loan.nextDate }}</strong>
+      </div>
+      <div>
+        <small>Progress</small>
+        <strong> {{ loan.paidMonths }} / {{ loan.totalMonths }} Months </strong>
+      </div>
+    </div>
+    <div class="card-bottom">
+      <div></div>
+      <div class="card-actions">
+        <button *ngIf="loan.status !== 'Completed'" (click)="openPayEmiPopup(loan)">
+          <span class="material-symbols-outlined"> check_circle </span>
+        </button>
+        <button (click)="openHistory(loan)">
+          <span class="material-symbols-outlined"> history </span>
+        </button>
+        <button (click)="openLoanPopup(loan)">
+          <span class="material-symbols-outlined"> edit </span>
+        </button>
+        <button (click)="deleteLoan(loan)">
+          <span class="material-symbols-outlined"> delete </span>
+        </button>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="empty-state" *ngIf="!filteredLoans.length">
+  <span class="material-symbols-outlined"> account_balance </span>
+  <h3>No Loans</h3>
+  <p>Add your first loan or EMI.</p>
+</section>
+
+<div class="popup-overlay" *ngIf="loanPopup" (click)="closeLoanPopup()">
+  <div class="popup" (click)="$event.stopPropagation()">
+    <div class="popup-header">
+      <h2>
+        {{ editingLoanId ? 'Edit Loan' : 'Add Loan' }}
+      </h2>
+      <button (click)="closeLoanPopup()">
+        <span class="material-symbols-outlined"> close </span>
+      </button>
+    </div>
+    <div class="popup-body">
+      <div class="form-group">
+        <label>Person</label>
+        <input type="text" [(ngModel)]="loanPerson" />
+      </div>
+      <div class="form-group">
+        <label>Loan / EMI Name</label>
+        <input type="text" [(ngModel)]="loanName" />
+      </div>
+      <div class="form-group">
+        <label>Bank Name</label>
+        <input type="text" [(ngModel)]="loanBank" />
+      </div>
+      <div class="form-group">
+        <label>Monthly EMI</label>
+        <input type="number" [(ngModel)]="loanEmiAmount" />
+      </div>
+      <div class="form-group">
+        <label>Total Amount</label>
+        <input type="number" [(ngModel)]="loanTotalAmount" />
+      </div>
+      <div class="form-group">
+        <label>Interest (%)</label>
+        <input type="number" [(ngModel)]="loanInterest" />
+      </div>
+      <div class="form-group">
+        <label>Start Date</label>
+        <input type="date" [(ngModel)]="loanStartDate" />
+      </div>
+      <div class="form-group">
+        <label>End Date</label>
+        <input type="date" [(ngModel)]="loanEndDate" />
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea rows="4" [(ngModel)]="loanNotes"></textarea>
+      </div>
+    </div>
+    <div class="popup-footer">
+      <button class="secondary-btn" (click)="closeLoanPopup()">Cancel</button>
+      <button class="primary-btn" (click)="saveLoan()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="popup-overlay" *ngIf="historyPopup" (click)="closeHistory()">
+  <div class="popup" (click)="$event.stopPropagation()">
+    <div class="popup-header">
+      <h2>
+        {{ selectedLoan?.name }}
+      </h2>
+
+      <button (click)="closeHistory()">
+        <span class="material-symbols-outlined"> close </span>
+      </button>
+    </div>
+
+    <div class="popup-body">
+      <div class="history-item" *ngFor="let item of history">
+        <div class="history-left">
+          <strong> EMI {{ item.monthNumber }} </strong>
+          <small>
+            Due :
+            {{ item.dueDate }}
+          </small>
+          <ng-container *ngIf="item.payment as payment">
+            <small> Paid : {{ payment.paidDate }} </small>
+            <small *ngIf="payment.comment">
+              {{ payment.comment }}
+            </small>
+          </ng-container>
+        </div>
+        <div class="history-right">
+          <strong> ₹{{ item.amount }} </strong>
+          <span class="status" [ngClass]="item.status.toLowerCase().replace(' ', '-')">
+            {{ item.status }}
+          </span>
+        </div>
+      </div>
+      <section class="empty-state" *ngIf="!history.length">
+        <span class="material-symbols-outlined"> history </span>
+        <h3>No Payment History</h3>
+        <p>No EMI has been paid yet.</p>
+      </section>
+    </div>
+
+    <div class="popup-footer">
+      <button class="secondary-btn" (click)="undoLastPayment()" [disabled]="!history.length">
+        Undo Last Payment
+      </button>
+
+      <button class="primary-btn" (click)="closeHistory()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="popup-overlay" *ngIf="payEmiPopup" (click)="closePayPopup()">
+  <div class="popup" (click)="$event.stopPropagation()">
+    <div class="popup-header">
+      <h2>Pay EMI</h2>
+      <button (click)="closePayPopup()">
+        <span class="material-symbols-outlined"> close </span>
+      </button>
+    </div>
+    <div class="popup-body">
+      <div class="form-group">
+        <label>Payment Date</label>
+        <input type="date" [(ngModel)]="paymentDate" />
+      </div>
+      <div class="form-group">
+        <label>Payment Method</label>
+        <select [(ngModel)]="paymentMethod">
+          <option>Cash</option>
+          <option>UPI</option>
+          <option>Bank</option>
+          <option>Card</option>
+          <option>Auto Debit</option>
+          <option>Cheque</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Reference Number</label>
+        <input type="text" [(ngModel)]="referenceNumber" />
+      </div>
+      <div class="form-group">
+        <label>Comment</label>
+        <textarea rows="4" [(ngModel)]="paymentComment"> </textarea>
+      </div>
+    </div>
+    <div class="popup-footer">
+      <button class="secondary-btn" (click)="closePayPopup()">Cancel</button>
+      <button class="primary-btn" (click)="saveEmiPayment()">Save Payment</button>
+    </div>
+  </div>
+</div>

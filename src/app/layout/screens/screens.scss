@@ -1,0 +1,111 @@
+.app-admin {
+  min-height: 100dvh;
+  background: #f5f7fb;
+
+  .app-admin-nav {
+    height: 5.4rem;
+    position: fixed;
+    bottom: 1.4rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    z-index: 999;
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      height: 100%;
+      border-radius: 10rem;
+      background: #111827;
+      color: #ffffff;
+      padding: 0 0.8rem 0 0.8rem;
+
+      a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #cbd5e1;
+        text-decoration: none;
+        font-size: 1.4rem;
+        padding: 1.4rem;
+        border-radius: 10rem;
+        font-weight: 500;
+        transition: all 0.25s ease;
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.08);
+          color: #ffffff;
+        }
+
+        .material-symbols-outlined {
+          display: none;
+        }
+      }
+    }
+
+    .nav-btns {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+      border-radius: 10rem;
+      background: #111827;
+      color: #ffffff;
+      padding: 0 0.8rem 0 0.8rem;
+
+      button {
+        border: none;
+        outline: none;
+        background: transparent;
+        color: #ffffff !important;
+        border-radius: 10rem;
+        padding: 0.8rem;
+
+        span {
+          font-size: 2.2rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+      }
+    }
+
+    .active-nav-link {
+      background: #ffffff !important;
+      color: #000 !important;
+    }
+  }
+
+  .app-admin-content {
+    padding: 2rem 2rem 8rem 2rem;
+    overflow-y: auto;
+  }
+}
+
+@media only screen and (max-width: 700px) {
+  .app-admin-nav {
+    .nav-links {
+      a {
+        width: 4rem;
+        height: 4rem;
+        padding: 0 !important;
+
+        .material-symbols-outlined {
+          display: flex !important;
+          align-items: center;
+          justify-content: center;
+          padding: 0 !important;
+        }
+
+        .nav-txt {
+          display: none;
+        }
+      }
+    }
+  }
+}

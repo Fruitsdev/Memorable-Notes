@@ -1,0 +1,110 @@
+<section class="app-note">
+  <header class="note-header">
+    <div class="note-header-left">
+      <button
+        type="button"
+        class="back-btn"
+        (click)="back()"
+        *ngIf="currentFolderId !== null && !selectedNote"
+      >
+        <span class="material-symbols-outlined"> arrow_back </span>
+      </button>
+      <div>
+        <h3>Notes</h3>
+        <small>Welcome to {{ userName }}'s space</small>
+      </div>
+    </div>
+    <button type="button" class="create-btn" (click)="createNote()">
+      <span class="material-symbols-outlined"> add </span>
+    </button>
+  </header>
+
+  <section class="note-breadcrumb">
+    <span class="crumb" (click)="goToRoot()">Home</span>
+
+    <ng-container *ngFor="let folder of breadcrumb; let i = index">
+      <span class="separator">></span>
+      <span class="crumb" (click)="goToBreadcrumb(folder, i)">
+        {{ folder.name }}
+      </span>
+    </ng-container>
+  </section>
+
+  <section class="note-content" *ngIf="!selectedNote">
+    <article class="note-card" *ngFor="let item of items" (click)="open(item)">
+      <div class="note-icon">
+        <span *ngIf="item.type === 'folder'">
+          <img src="folder.svg" />
+        </span>
+        <span *ngIf="item.type === 'note'">
+          <img src="file.svg" />
+        </span>
+      </div>
+      <div class="note-info">
+        <div>
+          <h4>{{ item.name }}</h4>
+          <small>{{ item.type }}</small>
+        </div>
+        <button [matMenuTriggerFor]="menu" class="note-info-btn">
+          <span class="material-symbols-outlined"> more_vert </span>
+        </button>
+        <mat-menu #menu="matMenu">
+          <button mat-menu-item (click)="edit(item); $event.stopPropagation()">Edit</button>
+          <button mat-menu-item (click)="delete(item); $event.stopPropagation()">Delete</button>
+        </mat-menu>
+      </div>
+    </article>
+  </section>
+
+  <section class="note-view" *ngIf="selectedNote">
+    <header>
+      <div>
+        <button (click)="selectedNote = null">
+          <span class="material-symbols-outlined"> arrow_back </span>
+        </button>
+        <p>{{ selectedNote.name }}</p>
+      </div>
+      <div>
+        <button (click)="edit(selectedNote)">
+          <span class="material-symbols-outlined"> edit </span>
+        </button>
+        <button (click)="delete(selectedNote)">
+          <span class="material-symbols-outlined"> delete </span>
+        </button>
+      </div>
+    </header>
+    <div class="note-content-view" [innerHTML]="getNoteContent(selectedNote.content)"></div>
+  </section>
+
+  <section class="note-popup" *ngIf="popup">
+    <div class="popup">
+      <header>
+        <h3>Create</h3>
+      </header>
+      <div class="popup-body">
+        <div class="option-list">
+          <label>
+            <input type="radio" name="type" value="folder" [(ngModel)]="type" />
+            <img src="folder.svg" />
+          </label>
+          <label>
+            <input type="radio" name="type" value="note" [(ngModel)]="type" />
+            <img src="file.svg" />
+          </label>
+        </div>
+        <input type="text" [(ngModel)]="name" placeholder="Enter Name" />
+        <ckeditor
+          *ngIf="type === 'note'"
+          [(ngModel)]="content"
+          [editor]="Editor"
+          [config]="editorConfig"
+        >
+        </ckeditor>
+      </div>
+      <footer>
+        <button type="button" (click)="popup = false">Cancel</button>
+        <button type="button" (click)="save()">Save</button>
+      </footer>
+    </div>
+  </section>
+</section>

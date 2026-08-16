@@ -1,0 +1,171 @@
+<header class="expense-header">
+  <div class="expense-summary">
+    <article class="summary-card danger">
+      <span class="material-symbols-outlined"> account_balance_wallet </span>
+      <div>
+        <small>Need To Pay</small>
+        <h3>₹{{ needToPay }}</h3>
+      </div>
+    </article>
+    <article class="summary-card success">
+      <span class="material-symbols-outlined"> check_circle </span>
+      <div>
+        <small>Paid</small>
+        <h3>₹{{ paidAmount }}</h3>
+      </div>
+    </article>
+    <article class="summary-card warning">
+      <span class="material-symbols-outlined"> schedule </span>
+      <div>
+        <small>Pending</small>
+        <h3>₹{{ pendingAmount }}</h3>
+      </div>
+    </article>
+    <article class="summary-card primary">
+      <span class="material-symbols-outlined"> subscriptions </span>
+      <div>
+        <small>Subscriptions</small>
+        <h3>{{ subscriptions.length }}</h3>
+      </div>
+    </article>
+  </div>
+  <div class="header-right">
+    <section class="expense-search">
+      <span class="material-symbols-outlined"> search </span>
+      <input
+        type="text"
+        placeholder="Search subscription..."
+        [(ngModel)]="searchSubscription"
+        (input)="filterSubscriptions()"
+      />
+      <select [(ngModel)]="searchPerson" (change)="filterSubscriptions()">
+        <option value="">All Persons</option>
+        <option *ngFor="let person of persons" [value]="person">
+          {{ person }}
+        </option>
+      </select>
+    </section>
+    <button class="primary-btn" (click)="openSubscriptionPopup()">
+      <span class="material-symbols-outlined"> add </span>
+      Subscription
+    </button>
+  </div>
+</header>
+
+<section class="content-card-grid">
+  <article class="content-card" *ngFor="let subscription of filteredSubscriptions">
+    <div class="card-top">
+      <div class="card-top-01">
+        <h3>{{ subscription.name }}</h3>
+        <p>
+          <small>{{ subscription.person }}</small>
+          <small>|</small>
+          <small>{{ subscription.source }}</small>
+        </p>
+      </div>
+      <div class="card-top-02">
+        <span class="status" [ngClass]="subscription.status.toLowerCase()">
+          {{ subscription.status }}
+        </span>
+        <p class="type">
+          {{ subscription.type }}
+        </p>
+      </div>
+    </div>
+    <div class="card-middle">
+      <div>
+        <small>Amount</small>
+        <strong>₹{{ subscription.amount }}</strong>
+      </div>
+      <div>
+        <small>Subscribed On</small>
+        <strong>{{ subscription.startDate }}</strong>
+      </div>
+      <div>
+        <small>Next Payment</small>
+        <strong>{{ subscription.nextDate }}</strong>
+      </div>
+    </div>
+    <div class="card-bottom">
+      <p class="due-text">
+        {{ getDueText(subscription) }}
+      </p>
+      <div class="card-actions">
+        <button
+          *ngIf="subscription.status !== 'Paid'; else undoPaymentTemplate"
+          (click)="markAsPaid(subscription)"
+          title="Mark as Paid"
+        >
+          <span class="material-symbols-outlined">check_circle</span>
+        </button>
+        <ng-template #undoPaymentTemplate>
+          <button (click)="undoPayment(subscription)" title="Undo Payment">
+            <span class="material-symbols-outlined">undo</span>
+          </button>
+        </ng-template>
+        <button (click)="openSubscriptionPopup(subscription)">
+          <span class="material-symbols-outlined"> edit </span>
+        </button>
+        <button (click)="deleteSubscription(subscription)">
+          <span class="material-symbols-outlined"> delete </span>
+        </button>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="empty-state" *ngIf="!filteredSubscriptions.length">
+  <span class="material-symbols-outlined"> subscriptions </span>
+  <h3>No subscriptions</h3>
+  <p>Add your first recurring payment.</p>
+</section>
+
+<div class="popup-overlay" *ngIf="subscriptionPopup">
+  <div class="popup" (click)="$event.stopPropagation()">
+    <div class="popup-header">
+      <h2>
+        {{ editingSubscriptionId ? 'Edit Subscription' : 'Add Subscription' }}
+      </h2>
+      <button (click)="closeSubscriptionPopup()">
+        <span class="material-symbols-outlined"> close </span>
+      </button>
+    </div>
+    <div class="popup-body">
+      <div class="form-group">
+        <label>Person</label>
+        <input type="text" [(ngModel)]="subscriptionPerson" placeholder="Person" />
+      </div>
+      <div class="form-group">
+        <label>Subscription Name</label>
+        <input type="text" [(ngModel)]="subscriptionName" placeholder="Netflix" />
+      </div>
+      <div class="form-group">
+        <label>Subscription Type</label>
+        <select [(ngModel)]="subscriptionType">
+          <option value="Monthly">Monthly</option>
+          <option value="Yearly">Yearly</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Payment Source</label>
+        <input type="text" [(ngModel)]="subscriptionSource" placeholder="GPay / HDFC" />
+      </div>
+      <div class="form-group">
+        <label>Amount</label>
+        <input type="number" [(ngModel)]="subscriptionAmount" placeholder="649" />
+      </div>
+      <div class="form-group">
+        <label>Subscription Date</label>
+        <input type="date" [(ngModel)]="subscriptionStartDate" />
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea rows="4" [(ngModel)]="subscriptionNotes" placeholder="Optional notes"></textarea>
+      </div>
+    </div>
+    <div class="popup-footer">
+      <button class="secondary-btn" (click)="closeSubscriptionPopup()">Cancel</button>
+      <button class="primary-btn" (click)="saveSubscription()">Save</button>
+    </div>
+  </div>
+</div>

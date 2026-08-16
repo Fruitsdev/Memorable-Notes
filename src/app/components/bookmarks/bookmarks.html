@@ -1,0 +1,273 @@
+<section class="bookmark-page">
+  <header class="bookmark-header">
+    <section class="bookmark-search">
+      <span class="material-symbols-outlined"> search </span>
+      <input
+        type="text"
+        placeholder="Search bookmarks..."
+        [(ngModel)]="searchText"
+        (input)="filterBookmarks()"
+      />
+    </section>
+    <div class="header-actions">
+      <button class="add-bookmark-btn" (click)="openBookmarkPopup()">
+        <span class="material-symbols-outlined">bookmark_add</span>
+        Bookmark
+      </button>
+      <button class="create-category-btn" (click)="openCategoryPopup()">
+        <span class="material-symbols-outlined">add</span>
+        Category
+      </button>
+    </div>
+  </header>
+
+  <div class="category-wrapper">
+    <button class="scroll-btn left" *ngIf="showLeftArrow" (click)="scrollCategories('left')">
+      <span class="material-symbols-outlined">chevron_left</span>
+    </button>
+    <section class="category-list" #categoryList (scroll)="checkCategoryScroll()">
+      <button [class.active]="selectedCategory === 'all'" (click)="selectCategory('all')">
+        All
+        <span>{{ bookmarks.length }}</span>
+      </button>
+      <button
+        [class.active]="selectedCategory === 'uncategorised'"
+        (click)="selectCategory('uncategorised')"
+        [style.background]="selectedCategory === 'uncategorised' ? '#64748b' : '#fff'"
+      >
+        <span class="color" style="background: #64748b"></span>
+        <span class="name">Uncategorised</span>
+        <span class="count">
+          {{ getUncategorisedCount() }}
+        </span>
+      </button>
+      <button
+        *ngFor="let category of categories"
+        [class.active]="selectedCategory === category.id"
+        (click)="selectCategory(category.id!)"
+        [style.background]="selectedCategory === category.id ? category.color : '#fff'"
+      >
+        <span class="color" [style.background]="category.color"> </span>
+        <span class="name">{{ category.name }}</span>
+        <span class="count">
+          {{ getCategoryCount(category.id!) }}
+        </span>
+        <div class="actions">
+          <span
+            class="material-symbols-outlined icon"
+            (click)="openCategoryPopup(category); $event.stopPropagation()"
+          >
+            edit
+          </span>
+          <span
+            class="material-symbols-outlined icon delete"
+            (click)="deleteCategory(category); $event.stopPropagation()"
+          >
+            delete
+          </span>
+        </div>
+      </button>
+    </section>
+    <button class="scroll-btn right" *ngIf="showRightArrow" (click)="scrollCategories('right')">
+      <span class="material-symbols-outlined">chevron_right</span>
+    </button>
+  </div>
+
+  <section class="bookmark-grid" *ngIf="filteredBookmarks.length">
+    <article class="bookmark-card" *ngFor="let bookmark of filteredBookmarks">
+      <header class="card-header">
+        <div class="website">
+          <img [src]="bookmark.favicon" alt="favicon" loading="lazy" />
+          <div>
+            <h4>{{ bookmark.title }}</h4>
+            <small>{{ bookmark.website }}</small>
+          </div>
+        </div>
+        <button class="icon-btn" (click)="openBookmarkPopup(bookmark)" title="Edit Bookmark">
+          <span class="material-symbols-outlined"> edit </span>
+        </button>
+      </header>
+      <p class="description" *ngIf="bookmark.description">
+        {{ bookmark.description }}
+      </p>
+      <img
+        *ngIf="bookmark.image"
+        class="preview-image"
+        [src]="bookmark.image"
+        [alt]="bookmark.title"
+        loading="lazy"
+      />
+      <footer>
+        <span class="category-chip" [style.background]="getCategoryColor(bookmark.categoryId)">
+          {{ bookmark.categoryName }}
+        </span>
+        <div class="footer-actions">
+          <a [href]="bookmark.url" target="_blank" rel="noopener noreferrer" title="Open Website">
+            <span class="material-symbols-outlined"> open_in_new </span>
+          </a>
+          <button (click)="copyUrl(bookmark.url)" title="Copy URL">
+            <span class="material-symbols-outlined"> content_copy </span>
+          </button>
+          <button class="delete" (click)="deleteBookmark(bookmark)" title="Delete Bookmark">
+            <span class="material-symbols-outlined"> delete </span>
+          </button>
+        </div>
+      </footer>
+    </article>
+  </section>
+
+  <section class="empty-state" *ngIf="!filteredBookmarks.length">
+    <span class="material-symbols-outlined empty-icon"> bookmark </span>
+
+    <h3>No bookmarks found</h3>
+
+    <p>Save your favourite websites and organize them into categories.</p>
+  </section>
+
+  <section class="popup-overlay" *ngIf="bookmarkPopup">
+    <div class="popup">
+      <header class="popup-header">
+        <div>
+          <h3>
+            {{ editingBookmarkId ? 'Edit Bookmark' : 'Add Bookmark' }}
+          </h3>
+        </div>
+        <button class="close-btn" (click)="closeBookmarkPopup()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+      <div class="popup-body">
+        <div class="website-preview" *ngIf="bookmarkWebsite">
+          <img [src]="bookmarkFavicon" alt="favicon" />
+          <div>
+            <h4>{{ bookmarkWebsite }}</h4>
+            <small>{{ bookmarkUrl }}</small>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label> Website URL * </label>
+
+            <input
+              type="text"
+              [(ngModel)]="bookmarkUrl"
+              (input)="onUrlChange()"
+              placeholder="https://angular.dev"
+            />
+          </div>
+
+          <div class="form-group">
+            <label> Category </label>
+
+            <select [(ngModel)]="bookmarkCategoryId">
+              <option value="">Uncategorised</option>
+
+              <option *ngFor="let category of categories" [value]="category.id">
+                {{ category.name }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label> Website </label>
+
+            <input type="text" [(ngModel)]="bookmarkWebsite" readonly />
+          </div>
+
+          <div class="form-group full">
+            <label> Title </label>
+
+            <input
+              type="text"
+              [(ngModel)]="bookmarkTitle"
+              placeholder="Leave empty to use website name"
+            />
+          </div>
+
+          <div class="form-group full">
+            <label> Description </label>
+
+            <textarea
+              rows="4"
+              [(ngModel)]="bookmarkDescription"
+              placeholder="Short description (optional)"
+            >
+            </textarea>
+          </div>
+
+          <div class="form-group full">
+            <label> Preview Image URL </label>
+
+            <input
+              type="text"
+              [(ngModel)]="bookmarkImage"
+              placeholder="https://example.com/image.png"
+            />
+          </div>
+        </div>
+      </div>
+      <footer class="popup-footer">
+        <button class="secondary-btn" (click)="closeBookmarkPopup()">Cancel</button>
+        <button class="primary-btn" (click)="saveBookmark()">
+          <span class="material-symbols-outlined">
+            {{ editingBookmarkId ? 'save' : 'add' }}
+          </span>
+          {{ editingBookmarkId ? 'Update Bookmark' : 'Save Bookmark' }}
+        </button>
+      </footer>
+    </div>
+  </section>
+
+  <section class="popup-overlay" *ngIf="categoryPopup">
+    <div class="popup">
+      <header class="popup-header">
+        <div>
+          <h3>
+            {{ editingCategoryId ? 'Edit Category' : 'Create Category' }}
+          </h3>
+        </div>
+        <button class="close-btn" (click)="closeCategoryPopup()">
+          <span class="material-symbols-outlined"> close </span>
+        </button>
+      </header>
+      <div class="popup-body">
+        <div class="form-group">
+          <label> Category Name </label>
+
+          <input type="text" [(ngModel)]="categoryName" placeholder="Angular" />
+        </div>
+
+        <div class="form-group">
+          <label> Choose Color </label>
+
+          <div class="color-list">
+            <span
+              *ngFor="let color of colors"
+              [style.background]="color"
+              [class.active]="categoryColor === color"
+              (click)="categoryColor = color"
+            >
+            </span>
+          </div>
+        </div>
+
+        <div class="category-preview">
+          <span class="dot" [style.background]="categoryColor"> </span>
+
+          <span>
+            {{ categoryName || 'Category Preview' }}
+          </span>
+        </div>
+      </div>
+      <footer class="popup-footer">
+        <button class="secondary-btn" (click)="closeCategoryPopup()">Cancel</button>
+        <button class="primary-btn" (click)="createCategory()">
+          <span class="material-symbols-outlined">
+            {{ editingCategoryId ? 'save' : 'add' }}
+          </span>
+          {{ editingCategoryId ? 'Update Category' : 'Save Category' }}
+        </button>
+      </footer>
+    </div>
+  </section>
+</section>
