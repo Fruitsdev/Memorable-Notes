@@ -183,7 +183,6 @@ export class Notes {
       this.showToast('Please select what you want to create.', 'error');
       return;
     }
-
     if (!this.name.trim()) {
       this.showToast(
         this.type === 'folder' ? 'Please enter a folder name.' : 'Please enter a note title.',
@@ -191,32 +190,34 @@ export class Notes {
       );
       return;
     }
-
     try {
       this.spinner.show();
-
       if (this.editingId) {
         await this.notesService.updateItem(this.editingId, {
           name: this.name,
           content: this.content,
           type: this.type,
         });
-
+        if (this.selectedNote?.id === this.editingId) {
+          this.selectedNote = {
+            ...this.selectedNote,
+            name: this.name,
+            content: this.content,
+            type: this.type,
+          };
+        }
         this.showToast(
           this.type === 'folder' ? 'Folder updated successfully.' : 'Note updated successfully.',
         );
       } else {
         if (this.type === 'folder') {
           await this.notesService.createFolder(this.name, this.currentFolderId);
-
           this.showToast('Folder created successfully.');
         } else {
           await this.notesService.createNote(this.name, this.content, this.currentFolderId);
-
           this.showToast('Note created successfully.');
         }
       }
-
       this.closePopup();
       await this.loadItems();
     } catch (e) {
