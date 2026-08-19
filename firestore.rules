@@ -2,15 +2,88 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    // =========================================================
+// NOTES
+// =========================================================
 
-    // Notes
-    match /notes/{noteId} {
-      allow read, write: if request.auth != null &&
-        request.auth.uid == resource.data.userId;
+match /notes/{noteId} {
 
-      allow create: if request.auth != null &&
-        request.auth.uid == request.resource.data.userId;
-    }
+  allow read: if request.auth != null &&
+    (
+      resource.data.userId == request.auth.uid ||
+      exists(
+        /databases/$(database)/documents/notes/$(noteId)/collaborators/$(request.auth.uid)
+      )
+    );
+
+  allow create: if request.auth != null &&
+    request.resource.data.userId == request.auth.uid;
+
+  allow update: if request.auth != null &&
+    (
+      resource.data.userId == request.auth.uid ||
+      (
+        exists(
+          /databases/$(database)/documents/notes/$(noteId)/collaborators/$(request.auth.uid)
+        ) &&
+        get(
+          /databases/$(database)/documents/notes/$(noteId)/collaborators/$(request.auth.uid)
+        ).data.role == 'editor'
+      )
+    );
+
+  allow delete: if request.auth != null &&
+    resource.data.userId == request.auth.uid;
+}
+
+
+// =========================================================
+// NOTE COLLABORATORS
+// =========================================================
+
+match /notes/{noteId}/collaborators/{collaboratorId} {
+
+  // Owner can read all collaborators.
+  // Collaborator can read their own record.
+  allow read: if request.auth != null &&
+    (
+      get(
+        /databases/$(database)/documents/notes/$(noteId)
+      ).data.userId == request.auth.uid ||
+
+      resource.data.userId == request.auth.uid
+    );
+
+  // Only owner can add collaborator.
+  allow create: if request.auth != null &&
+    get(
+      /databases/$(database)/documents/notes/$(noteId)
+    ).data.userId == request.auth.uid;
+
+  // Only owner can update collaborator.
+  allow update: if request.auth != null &&
+    get(
+      /databases/$(database)/documents/notes/$(noteId)
+    ).data.userId == request.auth.uid;
+
+  // Only owner can remove collaborator.
+  allow delete: if request.auth != null &&
+    get(
+      /databases/$(database)/documents/notes/$(noteId)
+    ).data.userId == request.auth.uid;
+}
+
+
+// =========================================================
+// COLLABORATORS COLLECTION GROUP
+// =========================================================
+
+match /{path=**}/collaborators/{collaboratorId} {
+
+  // Required for collectionGroup('collaborators')
+  allow read: if request.auth != null &&
+    resource.data.userId == request.auth.uid;
+}
 
     // Bookmark Categories
     match /bookmarkCategories/{categoryId} {
@@ -103,7 +176,10 @@ service cloud.firestore {
 
     // Users
     match /users/{userId} {
-      allow read, write: if request.auth != null &&
+      // Required for findUserByEmail()
+      allow read: if request.auth != null;
+      // User can modify only their own profile.
+      allow write: if request.auth != null &&
         request.auth.uid == userId;
     }
   }

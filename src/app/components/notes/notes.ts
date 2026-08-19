@@ -32,6 +32,8 @@ import {
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Auth } from '@angular/fire/auth';
 import { Firestore, doc, getDoc } from '@angular/fire/firestore';
+import { NoteCollaborator } from '../../interface/note-collaborator';
+import { SharedNote } from '../../interface/shared-note';
 
 @Component({
   selector: 'app-notes',
@@ -49,7 +51,7 @@ export class Notes {
   content = '';
   currentFolderId: string | null = null;
   editingId: string | null = null;
-  selectedNote: Note | null = null;
+  selectedNote: Note | SharedNote | null = null;
   public Editor = ClassicEditor;
   public editorConfig = {
     licenseKey: 'GPL',
@@ -118,6 +120,16 @@ export class Notes {
       ],
     },
   };
+  currentUserId = '';
+  sharePopup = false;
+  shareNote: Note | null = null;
+  shareEmail = '';
+  shareRole: 'viewer' | 'editor' = 'viewer';
+  collaborators: NoteCollaborator[] = [];
+  activeView: 'my' | 'shared' = 'my';
+  sharedNotes: SharedNote[] = [];
+  sharedPeople: { id: string; name: string }[] = [];
+  selectedSharedOwner = 'my';
 
   constructor(
     private notesService: NotesService,
@@ -128,19 +140,21 @@ export class Notes {
     private firestore: Firestore,
   ) {}
 
-  ngOnInit() {
-    this.loadCurrentUser();
-    this.loadItems();
+  async ngOnInit() {
+    await this.loadCurrentUser();
+    await this.loadItems();
+    await this.loadSharedNotes();
   }
 
   async loadCurrentUser() {
     const user = this.auth.currentUser;
     if (!user) return;
+    this.currentUserId = user.uid;
     const ref = doc(this.firestore, 'users', user.uid);
     const snapshot = await getDoc(ref);
     if (snapshot.exists()) {
       const data: any = snapshot.data();
-      this.userName = data.name;
+      this.userName = data.user || user.email || 'User';
     } else {
       this.userName = user.email ?? 'User';
     }
@@ -183,6 +197,7 @@ export class Notes {
       this.showToast('Please select what you want to create.', 'error');
       return;
     }
+
     if (!this.name.trim()) {
       this.showToast(
         this.type === 'folder' ? 'Please enter a folder name.' : 'Please enter a note title.',
@@ -190,14 +205,20 @@ export class Notes {
       );
       return;
     }
+
     try {
       this.spinner.show();
+
       if (this.editingId) {
         await this.notesService.updateItem(this.editingId, {
           name: this.name,
           content: this.content,
           type: this.type,
         });
+
+        // --------------------------------
+        // Update currently selected note
+        // --------------------------------
         if (this.selectedNote?.id === this.editingId) {
           this.selectedNote = {
             ...this.selectedNote,
@@ -206,19 +227,42 @@ export class Notes {
             type: this.type,
           };
         }
+
+        // --------------------------------
+        // Update shared notes list
+        // --------------------------------
+        const sharedIndex = this.sharedNotes.findIndex((note) => note.id === this.editingId);
+
+        if (sharedIndex !== -1) {
+          this.sharedNotes[sharedIndex] = {
+            ...this.sharedNotes[sharedIndex],
+            name: this.name,
+            content: this.content,
+            type: this.type,
+          };
+
+          // Create a new array reference
+          // so Angular updates the view immediately.
+          this.sharedNotes = [...this.sharedNotes];
+        }
+
         this.showToast(
           this.type === 'folder' ? 'Folder updated successfully.' : 'Note updated successfully.',
         );
       } else {
         if (this.type === 'folder') {
           await this.notesService.createFolder(this.name, this.currentFolderId);
+
           this.showToast('Folder created successfully.');
         } else {
           await this.notesService.createNote(this.name, this.content, this.currentFolderId);
+
           this.showToast('Note created successfully.');
         }
       }
+
       this.closePopup();
+
       await this.loadItems();
     } catch (e) {
       console.error(e);
@@ -284,12 +328,21 @@ export class Notes {
 
   async delete(item: Note) {
     this.spinner.show();
+
     try {
       await this.notesService.deleteItem(item.id!);
+
+      // Close currently opened note
       if (this.selectedNote?.id === item.id) {
         this.selectedNote = null;
       }
-      this.items = await this.notesService.getItems(this.currentFolderId);
+
+      // Remove from My Notes
+      this.items = this.items.filter((note) => note.id !== item.id);
+
+      // Remove from Shared Notes
+      this.sharedNotes = this.sharedNotes.filter((note) => note.id !== item.id);
+
       this.showToast('Deleted successfully.');
     } catch (e) {
       console.error(e);
@@ -299,7 +352,12 @@ export class Notes {
     }
   }
 
-  edit(item: Note) {
+  edit(item: Note | SharedNote) {
+    if (!this.canEditNote(item)) {
+      this.showToast('You do not have permission to edit this note.', 'error');
+      return;
+    }
+
     this.popup = true;
     this.editingId = item.id!;
     this.type = item.type;
@@ -318,6 +376,182 @@ export class Notes {
   getNoteContent(content: string): SafeHtml {
     const html = (content || '').replace(/&nbsp;/g, ' ');
     return this.sanitizer.bypassSecurityTrustHtml(html);
+  }
+
+  async openShare(note: Note) {
+    this.shareNote = note;
+    this.shareEmail = '';
+    this.shareRole = 'viewer';
+    this.sharePopup = true;
+    await this.loadCollaborators(note.id!);
+  }
+
+  async shareNoteWithUser() {
+    if (!this.shareNote?.id) {
+      return;
+    }
+    if (!this.shareEmail.trim()) {
+      this.showToast('Please enter an email address.', 'error');
+      return;
+    }
+    try {
+      this.spinner.show();
+      const user = await this.notesService.findUserByEmail(this.shareEmail);
+      if (!user) {
+        this.showToast('No registered user found with this email.', 'error');
+        return;
+      }
+      if (user.id === this.currentUserId) {
+        this.showToast('You cannot share a note with yourself.', 'error');
+        return;
+      }
+      await this.notesService.addCollaborator(this.shareNote.id, user.id, {
+        email: user.email,
+        name: user.name || user.email || 'Unknown user',
+        role: this.shareRole,
+      });
+      this.showToast('Note shared successfully.');
+      this.shareEmail = '';
+      await this.loadCollaborators(this.shareNote.id);
+    } catch (e) {
+      console.error('SHARING ERROR:', e);
+      this.showToast('Unable to share note.', 'error');
+    } finally {
+      this.spinner.hide();
+    }
+  }
+
+  async loadCollaborators(noteId: string) {
+    try {
+      this.collaborators = await this.notesService.getCollaborators(noteId);
+    } catch (e) {
+      console.error(e);
+      this.showToast('Unable to load collaborators.', 'error');
+    }
+  }
+
+  async removeCollaborator(collaboratorId: string) {
+    if (!this.shareNote?.id) {
+      return;
+    }
+    try {
+      await this.notesService.removeCollaborator(this.shareNote.id, collaboratorId);
+      this.collaborators = this.collaborators.filter((user) => user.userId !== collaboratorId);
+      this.showToast('Collaborator removed.');
+    } catch (e) {
+      console.error(e);
+      this.showToast('Unable to remove collaborator.', 'error');
+    }
+  }
+
+  async showSharedNotes() {
+    this.activeView = 'shared';
+    this.selectedSharedOwner = 'all';
+    this.selectedNote = null;
+
+    this.spinner.show();
+
+    try {
+      this.sharedNotes = await this.notesService.getSharedNotes();
+      this.buildSharedPeople();
+    } catch (e) {
+      console.error(e);
+      this.showToast('Unable to load shared notes.', 'error');
+    } finally {
+      this.spinner.hide();
+    }
+  }
+
+  showMyNotes() {
+    this.activeView = 'my';
+    this.selectedSharedOwner = 'my';
+    this.selectedNote = null;
+  }
+
+  openSharedNote(note: SharedNote) {
+    this.selectedNote = note;
+  }
+
+  canEditSelectedNote(): boolean {
+    if (!this.selectedNote) {
+      return false;
+    }
+    // Owner
+    if (this.selectedNote.userId === this.currentUserId) {
+      return true;
+    }
+    // Shared editor
+    if ('permission' in this.selectedNote && this.selectedNote.permission === 'editor') {
+      return true;
+    }
+    return false;
+  }
+
+  isNoteOwner(note: Note | SharedNote | null): boolean {
+    if (!note) {
+      return false;
+    }
+    return note.userId === this.currentUserId;
+  }
+
+  canEditNote(note: Note | SharedNote): boolean {
+    if (note.userId === this.currentUserId) {
+      return true;
+    }
+    if ('permission' in note && note.permission === 'editor') {
+      return true;
+    }
+    return false;
+  }
+
+  get filteredSharedNotes(): SharedNote[] {
+    if (this.selectedSharedOwner === 'all') {
+      return this.sharedNotes;
+    }
+    if (this.selectedSharedOwner === 'my') {
+      return [];
+    }
+    return this.sharedNotes.filter((note) => note.userId === this.selectedSharedOwner);
+  }
+
+  async loadSharedNotes() {
+    try {
+      this.sharedNotes = await this.notesService.getSharedNotes();
+      this.buildSharedPeople();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  async selectNoteView(value: string) {
+    this.selectedNote = null;
+    this.selectedSharedOwner = value;
+    if (value === 'my') {
+      this.activeView = 'my';
+      this.currentFolderId = null;
+      this.breadcrumb = [];
+      await this.loadItems();
+      return;
+    }
+    this.activeView = 'shared';
+    if (value === 'all') {
+      return;
+    }
+  }
+
+  buildSharedPeople() {
+    const people = new Map<string, string>();
+    for (const note of this.sharedNotes) {
+      if (!note.userId) {
+        continue;
+      }
+      const name = note.ownerName?.trim() || note.ownerEmail?.trim() || 'Unknown user';
+      people.set(note.userId, name);
+    }
+    this.sharedPeople = Array.from(people.entries()).map(([id, name]) => ({
+      id,
+      name,
+    }));
   }
 
   showToast(message: string, type: 'success' | 'error' = 'success') {

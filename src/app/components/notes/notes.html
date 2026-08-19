@@ -11,12 +11,34 @@
       </button>
       <div>
         <h3>Notes</h3>
-        <small>Welcome to {{ userName }}'s space</small>
+        <select
+          class="note-view-select"
+          [(ngModel)]="selectedSharedOwner"
+          (ngModelChange)="selectNoteView($event)"
+        >
+          <option value="my">My Notes</option>
+
+          <option value="all" *ngIf="sharedPeople.length">All Shared Notes</option>
+
+          <option *ngFor="let person of sharedPeople" [value]="person.id">
+            {{ person.name }}
+          </option>
+        </select>
       </div>
     </div>
-    <button type="button" class="create-btn" (click)="createNote()">
-      <span class="material-symbols-outlined"> add </span>
-    </button>
+    <div class="note-header-right">
+      <!-- <div class="header-toggle-btns">
+        <button type="button" [class.active]="activeView === 'my'" (click)="showMyNotes()">
+          <span class="material-symbols-outlined"> notes </span>
+        </button>
+        <button type="button" [class.active]="activeView === 'shared'" (click)="showSharedNotes()">
+          <span class="material-symbols-outlined"> group </span>
+        </button>
+      </div> -->
+      <button type="button" class="create-btn" (click)="createNote()">
+        <span class="material-symbols-outlined"> add </span>
+      </button>
+    </div>
   </header>
 
   <section class="note-breadcrumb">
@@ -30,7 +52,7 @@
     </ng-container>
   </section>
 
-  <section class="note-content" *ngIf="!selectedNote">
+  <section class="note-content" *ngIf="!selectedNote && activeView === 'my'">
     <article class="note-card" *ngFor="let item of items">
       <div class="note-icon">
         <span *ngIf="item.type === 'folder'">
@@ -49,9 +71,47 @@
           <span class="material-symbols-outlined"> more_vert </span>
         </button>
         <mat-menu #menu="matMenu">
-          <button mat-menu-item (click)="edit(item); $event.stopPropagation()">Edit</button>
-          <button mat-menu-item (click)="delete(item); $event.stopPropagation()">Delete</button>
+          <button
+            mat-menu-item
+            *ngIf="item.type === 'note' && item.userId === currentUserId"
+            (click)="openShare(item); $event.stopPropagation()"
+          >
+            <span class="material-symbols-outlined">share</span>
+            Share
+          </button>
+          <button mat-menu-item (click)="edit(item); $event.stopPropagation()">
+            <span class="material-symbols-outlined">edit</span>
+            Edit
+          </button>
+          <button mat-menu-item (click)="delete(item); $event.stopPropagation()">
+            <span class="material-symbols-outlined">delete</span>
+            Delete
+          </button>
         </mat-menu>
+      </div>
+    </article>
+  </section>
+
+  <section class="shared-note-content" *ngIf="!selectedNote && activeView === 'shared'">
+    <article
+      class="shared-note-card"
+      *ngFor="let item of filteredSharedNotes"
+      (click)="openSharedNote(item)"
+    >
+      <div class="shared-note-icon">
+        <img src="file.svg" />
+      </div>
+
+      <div class="shared-note-info">
+        <h4>
+          {{ item.name }}
+        </h4>
+
+        <small> Shared by {{ item.ownerName }} </small>
+
+        <small>
+          {{ item.permission === 'editor' ? 'Can edit' : 'Can view' }}
+        </small>
       </div>
     </article>
   </section>
@@ -65,10 +125,10 @@
         <p>{{ selectedNote.name }}</p>
       </div>
       <div>
-        <button (click)="edit(selectedNote)">
+        <button *ngIf="canEditSelectedNote()" (click)="edit(selectedNote)">
           <span class="material-symbols-outlined"> edit </span>
         </button>
-        <button (click)="delete(selectedNote)">
+        <button *ngIf="isNoteOwner(selectedNote)" (click)="delete(selectedNote)">
           <span class="material-symbols-outlined"> delete </span>
         </button>
       </div>
@@ -242,6 +302,100 @@
           }}
         </button>
       </footer>
+    </div>
+  </section>
+
+  <section class="note-popup" *ngIf="sharePopup">
+    <div class="popup share-popup" (click)="$event.stopPropagation()">
+      <header class="popup-header">
+        <div class="popup-header-left">
+          <div>
+            <span class="popup-eyebrow"> Share Note </span>
+
+            <h3>
+              {{ shareNote?.name }}
+            </h3>
+          </div>
+        </div>
+
+        <button type="button" class="popup-close" (click)="sharePopup = false">
+          <span class="material-symbols-outlined"> close </span>
+        </button>
+      </header>
+
+      <div class="share-content">
+        <!-- Add person -->
+
+        <div class="share-form">
+          <label> Add people </label>
+
+          <div class="share-input-row">
+            <input type="email" [(ngModel)]="shareEmail" placeholder="Enter user email" />
+
+            <select [(ngModel)]="shareRole">
+              <option value="viewer">Can view</option>
+
+              <option value="editor">Can edit</option>
+            </select>
+
+            <button type="button" class="share-add-btn" (click)="shareNoteWithUser()">
+              <span class="material-symbols-outlined"> person_add </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- People -->
+
+        <div class="people-section">
+          <h4>People with access</h4>
+
+          <!-- Owner -->
+
+          <div class="person-row">
+            <div class="person-avatar">
+              <span class="material-symbols-outlined"> person </span>
+            </div>
+
+            <div class="person-info">
+              <strong>
+                {{ userName }}
+              </strong>
+
+              <small> Owner </small>
+            </div>
+          </div>
+
+          <!-- Collaborators -->
+
+          <div class="person-row" *ngFor="let collaborator of collaborators">
+            <div class="person-avatar">
+              <span class="material-symbols-outlined"> person </span>
+            </div>
+
+            <div class="person-info">
+              <strong>
+                {{ collaborator.name }}
+              </strong>
+
+              <small>
+                {{ collaborator.email }}
+              </small>
+            </div>
+
+            <span class="person-role">
+              {{ collaborator.role === 'editor' ? 'Can edit' : 'Can view' }}
+            </span>
+
+            <button
+              type="button"
+              class="remove-person"
+              (click)="removeCollaborator(collaborator.userId)"
+            >
+              <span class="material-symbols-outlined"> close </span>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 </section>

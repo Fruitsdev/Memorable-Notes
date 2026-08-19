@@ -631,6 +631,17 @@ select {
   }
 }
 
+.mat-mdc-menu-item-text {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.8rem;
+
+  .material-symbols-outlined {
+    font-size: 2rem;
+  }
+}
+
 @keyframes popup {
   from {
     transform: translateY(2rem);
