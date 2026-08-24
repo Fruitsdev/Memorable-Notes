@@ -19,6 +19,7 @@ import {
 import { Note } from '../interface/note';
 import { NoteCollaborator } from '../interface/note-collaborator';
 import { SharedNote } from '../interface/shared-note';
+import { TodoItem } from '../interface/todo-item';
 
 @Injectable({
   providedIn: 'root',
@@ -195,7 +196,7 @@ export class NotesService {
         continue;
       }
       const noteData = noteSnapshot.data() as Note;
-      if (noteData.type !== 'note') {
+      if (noteData.type !== 'note' && noteData.type !== 'todo') {
         continue;
       }
       const ownerSnapshot = await getDoc(doc(this.firestore, 'users', noteData.userId));
@@ -217,5 +218,25 @@ export class NotesService {
       });
     }
     return sharedNotes;
+  }
+
+  createTodo(name: string, todoItems: TodoItem[], parentId: string | null) {
+    const user = this.auth.currentUser;
+
+    if (!user) {
+      throw new Error('User not logged in');
+    }
+
+    const notesCollection = collection(this.firestore, 'notes');
+
+    return addDoc(notesCollection, {
+      userId: user.uid,
+      type: 'todo',
+      name,
+      content: todoItems,
+      parentId,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
   }
 }

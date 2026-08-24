@@ -996,6 +996,411 @@
   }
 }
 
+// Todo
+.todo-view {
+  position: relative;
+}
+
+.todo-view-content {
+  transition:
+    opacity 0.2s ease,
+    filter 0.2s ease;
+}
+
+.todo-content-loading {
+  opacity: 0.5;
+  pointer-events: none;
+  filter: blur(0.2px);
+}
+
+.todo-loading {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 10;
+
+  transform: translate(-50%, -50%);
+
+  padding: 0.8rem 1.2rem;
+
+  border-radius: 0.8rem;
+
+  background: rgba(255, 255, 255, 0.95);
+
+  box-shadow: 0 0.4rem 1.5rem rgba(0, 0, 0, 0.08);
+
+  font-size: 1.3rem;
+  font-weight: 500;
+
+  white-space: nowrap;
+}
+
+.todo-loading-icon {
+  font-size: 1.8rem;
+
+  animation: todo-spinner 1s linear infinite;
+}
+
+@keyframes todo-spinner {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/*==============================================================
+# Todo View
+==============================================================*/
+
+.todo-view {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  margin: 2.4rem auto;
+  padding: 2.4rem;
+
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 1.6rem;
+
+  box-shadow:
+    0 0.4rem 1.2rem rgba(15, 23, 42, 0.04),
+    0 1.6rem 3.5rem rgba(15, 23, 42, 0.05);
+}
+
+/*==============================================================
+# Todo Content
+==============================================================*/
+
+.todo-view-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+
+  transition:
+    opacity 0.2s ease,
+    filter 0.2s ease;
+}
+
+.todo-content-loading {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/*==============================================================
+# Todo Item
+==============================================================*/
+
+.todo-view-item {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+
+  min-height: 5.8rem;
+  padding: 1.2rem 1.4rem;
+
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 1.2rem;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+
+  &:hover {
+    background: #ffffff;
+    border-color: #d1d5db;
+
+    box-shadow: 0 0.5rem 1.5rem rgba(15, 23, 42, 0.06);
+
+    transform: translateY(-1px);
+  }
+
+  &:has(input:checked) {
+    background: #f8fafc;
+    border-color: #dbeafe;
+  }
+}
+
+/*==============================================================
+# Checkbox
+==============================================================*/
+
+.todo-view-item input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+
+  flex: 0 0 auto;
+
+  width: 2.2rem;
+  height: 2.2rem;
+
+  margin: 0;
+
+  border: 2px solid #cbd5e1;
+  border-radius: 0.7rem;
+
+  background: #ffffff;
+
+  cursor: pointer;
+
+  position: relative;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+
+  &:hover:not(:disabled) {
+    border-color: #94a3b8;
+    box-shadow: 0 0 0 0.4rem rgba(59, 130, 246, 0.08);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.92);
+  }
+
+  &:checked {
+    background: #2563eb;
+    border-color: #2563eb;
+  }
+
+  &:checked::after {
+    content: '';
+
+    position: absolute;
+
+    width: 0.55rem;
+    height: 1rem;
+
+    left: 0.72rem;
+    top: 0.35rem;
+
+    border: solid #ffffff;
+    border-width: 0 0.2rem 0.2rem 0;
+
+    transform: rotate(45deg);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+  }
+}
+
+/*==============================================================
+# Todo Text
+==============================================================*/
+
+.todo-view-item > span {
+  flex: 1;
+
+  min-width: 0;
+
+  color: #1e293b;
+
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.5;
+
+  word-break: break-word;
+
+  transition:
+    color 0.2s ease,
+    opacity 0.2s ease,
+    text-decoration-color 0.2s ease;
+}
+
+/*==============================================================
+# Completed Todo
+==============================================================*/
+
+.todo-view-item > span.completed {
+  color: #94a3b8;
+
+  text-decoration-line: line-through;
+  text-decoration-thickness: 0.1rem;
+  text-decoration-color: #94a3b8;
+}
+
+/*==============================================================
+# Completed Row
+==============================================================*/
+
+.todo-view-item:has(input:checked) {
+  .todo-view-item {
+    background: #f8fafc;
+  }
+}
+
+/*==============================================================
+# Saving Overlay
+==============================================================*/
+
+.todo-loading {
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  z-index: 20;
+
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+
+  transform: translate(-50%, -50%);
+
+  padding: 1rem 1.5rem;
+
+  background: rgba(255, 255, 255, 0.96);
+
+  border: 1px solid #e5e7eb;
+  border-radius: 1rem;
+
+  box-shadow:
+    0 0.6rem 2rem rgba(15, 23, 42, 0.08),
+    0 1rem 3rem rgba(15, 23, 42, 0.05);
+
+  color: #334155;
+
+  font-size: 1.3rem;
+  font-weight: 600;
+
+  white-space: nowrap;
+
+  backdrop-filter: blur(0.6rem);
+}
+
+/*==============================================================
+# Saving Spinner
+==============================================================*/
+
+.todo-loading-icon {
+  display: inline-flex;
+
+  width: 1.8rem;
+  height: 1.8rem;
+
+  align-items: center;
+  justify-content: center;
+
+  font-size: 1.8rem;
+
+  animation: todo-spinner 0.9s linear infinite;
+}
+
+@keyframes todo-spinner {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/*==============================================================
+# Empty Todo List
+==============================================================*/
+
+.todo-view-content:empty::before {
+  content: 'No tasks available';
+
+  display: block;
+
+  padding: 3rem 1rem;
+
+  color: #94a3b8;
+
+  text-align: center;
+
+  font-size: 1.4rem;
+}
+
+/*==============================================================
+# Responsive
+==============================================================*/
+
+@media (max-width: 768px) {
+  .todo-view {
+    margin: 1.6rem 0;
+    padding: 1.6rem;
+
+    border-radius: 1.2rem;
+  }
+
+  .todo-view-item {
+    min-height: 5.4rem;
+
+    padding: 1rem 1.1rem;
+
+    gap: 1.1rem;
+  }
+
+  .todo-view-item input[type='checkbox'] {
+    width: 2rem;
+    height: 2rem;
+
+    &:checked::after {
+      width: 0.5rem;
+      height: 0.9rem;
+
+      left: 0.65rem;
+      top: 0.3rem;
+    }
+  }
+
+  .todo-view-item > span {
+    font-size: 1.4rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .todo-view {
+    padding: 1.2rem;
+
+    border-radius: 1rem;
+  }
+
+  .todo-view-content {
+    gap: 0.6rem;
+  }
+
+  .todo-view-item {
+    min-height: 5rem;
+
+    padding: 0.9rem;
+
+    gap: 1rem;
+
+    border-radius: 0.9rem;
+  }
+
+  .todo-view-item > span {
+    font-size: 1.35rem;
+  }
+
+  .todo-loading {
+    padding: 0.8rem 1.2rem;
+    font-size: 1.2rem;
+  }
+}
+
 /* ==========================================================
    MOBILE
 ========================================================== */

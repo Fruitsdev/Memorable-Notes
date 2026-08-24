@@ -17,9 +17,7 @@
           (ngModelChange)="selectNoteView($event)"
         >
           <option value="my">My Notes</option>
-
           <option value="all" *ngIf="sharedPeople.length">All Shared Notes</option>
-
           <option *ngFor="let person of sharedPeople" [value]="person.id">
             {{ person.name }}
           </option>
@@ -27,14 +25,6 @@
       </div>
     </div>
     <div class="note-header-right">
-      <!-- <div class="header-toggle-btns">
-        <button type="button" [class.active]="activeView === 'my'" (click)="showMyNotes()">
-          <span class="material-symbols-outlined"> notes </span>
-        </button>
-        <button type="button" [class.active]="activeView === 'shared'" (click)="showSharedNotes()">
-          <span class="material-symbols-outlined"> group </span>
-        </button>
-      </div> -->
       <button type="button" class="create-btn" (click)="createNote()">
         <span class="material-symbols-outlined"> add </span>
       </button>
@@ -43,7 +33,6 @@
 
   <section class="note-breadcrumb">
     <span class="crumb" (click)="goToRoot()">Home</span>
-
     <ng-container *ngFor="let folder of breadcrumb; let i = index">
       <span class="separator">></span>
       <span class="crumb" (click)="goToBreadcrumb(folder, i)">
@@ -61,11 +50,16 @@
         <span *ngIf="item.type === 'note'">
           <img src="file.svg" />
         </span>
+        <span *ngIf="item.type === 'todo'">
+          <img src="todo.svg" />
+        </span>
       </div>
       <div class="note-info">
         <div (click)="open(item)">
           <h4>{{ item.name }}</h4>
-          <small>{{ item.type }}</small>
+          <small>
+            {{ item.type === 'folder' ? 'Folder' : item.type === 'note' ? 'Note' : 'To-Do List' }}
+          </small>
         </div>
         <button [matMenuTriggerFor]="menu" class="note-info-btn">
           <span class="material-symbols-outlined"> more_vert </span>
@@ -73,7 +67,7 @@
         <mat-menu #menu="matMenu">
           <button
             mat-menu-item
-            *ngIf="item.type === 'note' && item.userId === currentUserId"
+            *ngIf="(item.type === 'note' || item.type === 'todo') && item.userId === currentUserId"
             (click)="openShare(item); $event.stopPropagation()"
           >
             <span class="material-symbols-outlined">share</span>
@@ -99,16 +93,15 @@
       (click)="openSharedNote(item)"
     >
       <div class="shared-note-icon">
-        <img src="file.svg" />
+        <img *ngIf="item.type === 'note'" src="file.svg" />
+        <span *ngIf="item.type === 'todo'" class="material-symbols-outlined"> checklist </span>
       </div>
-
       <div class="shared-note-info">
-        <h4>
-          {{ item.name }}
-        </h4>
-
+        <h4>{{ item.name }}</h4>
+        <small>
+          {{ item.type === 'todo' ? 'To-Do List' : 'Note' }}
+        </small>
         <small> Shared by {{ item.ownerName }} </small>
-
         <small>
           {{ item.permission === 'editor' ? 'Can edit' : 'Can view' }}
         </small>
@@ -133,7 +126,41 @@
         </button>
       </div>
     </header>
-    <div class="note-content-view" [innerHTML]="getNoteContent(selectedNote.content)"></div>
+
+    <!-- Normal Note -->
+    <div
+      class="note-content-view"
+      *ngIf="selectedNote.type === 'note'"
+      [innerHTML]="
+        getNoteContent(typeof selectedNote.content === 'string' ? selectedNote.content : '')
+      "
+    ></div>
+
+    <!-- To-Do List -->
+    <div class="todo-view" *ngIf="selectedNote.type === 'todo'">
+      <!-- Loading -->
+      <div class="todo-loading" *ngIf="todoLoading">
+        <span class="material-symbols-outlined todo-loading-icon"> sync </span>
+
+        <span>Saving...</span>
+      </div>
+
+      <!-- Todo content -->
+      <div class="todo-view-content" [class.todo-content-loading]="todoLoading">
+        <div class="todo-view-item" *ngFor="let todo of getTodoItems(selectedNote.content)">
+          <input
+            type="checkbox"
+            [checked]="todo.completed"
+            [disabled]="!canEditSelectedNote() || todoLoading"
+            (change)="toggleSelectedTodo(todo, $event)"
+          />
+
+          <span [class.completed]="todo.completed">
+            {{ todo.text }}
+          </span>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="note-popup" *ngIf="popup">
@@ -149,11 +176,11 @@
             <span class="popup-eyebrow">
               {{
                 type
-                  ? (editingId ? 'Edit ' : 'New ') + (type === 'folder' ? 'Folder' : 'Note')
+                  ? (editingId ? 'Edit ' : 'New ') +
+                    (type === 'folder' ? 'Folder' : type === 'note' ? 'Note' : 'To-Do List')
                   : 'Create New'
               }}
             </span>
-
             <h3>
               {{
                 type === 'folder'
@@ -164,7 +191,11 @@
                     ? editingId
                       ? 'Edit note'
                       : 'Write a new note'
-                    : 'What would you like to create?'
+                    : type === 'todo'
+                      ? editingId
+                        ? 'Edit to-do list'
+                        : 'Create a to-do list'
+                      : 'What would you like to create?'
               }}
             </h3>
           </div>
@@ -222,6 +253,18 @@
 
             <span class="material-symbols-outlined creation-arrow"> chevron_right </span>
           </button>
+
+          <!-- Todo -->
+          <button type="button" class="creation-option todo-option" (click)="selectTodoType()">
+            <div class="creation-icon">
+              <span class="material-symbols-outlined"> checklist </span>
+            </div>
+            <div class="creation-content">
+              <h4>New To-Do List</h4>
+              <p>Create a checklist to track tasks and things to complete.</p>
+            </div>
+            <span class="material-symbols-outlined creation-arrow"> chevron_right </span>
+          </button>
         </div>
 
         <div class="creation-hint">
@@ -239,23 +282,25 @@
           <div class="creation-name-icon">
             <img [src]="type === 'folder' ? 'folder.svg' : 'file.svg'" />
           </div>
-
           <div class="creation-name-field">
             <label>
-              {{ type === 'folder' ? 'Folder Name' : 'Note Title' }}
+              {{
+                type === 'folder'
+                  ? 'Folder Name'
+                  : type === 'note'
+                    ? 'Note Title'
+                    : 'To-Do List Name'
+              }}
             </label>
-
             <input
               type="text"
               [(ngModel)]="name"
               [placeholder]="
                 type === 'folder'
-                  ? editingId
-                    ? 'Enter folder name'
-                    : 'Enter folder name'
-                  : editingId
+                  ? 'Enter folder name'
+                  : type === 'note'
                     ? 'Enter note title'
-                    : 'Enter note title'
+                    : 'Enter to-do list name'
               "
               autofocus
             />
@@ -270,6 +315,33 @@
           </div>
 
           <ckeditor [(ngModel)]="content" [editor]="Editor" [config]="editorConfig"> </ckeditor>
+        </div>
+
+        <!-- To-Do List Editor -->
+        <div class="todo-editor-container" *ngIf="type === 'todo'">
+          <div class="editor-label">
+            <span class="material-symbols-outlined"> checklist </span>
+
+            <span>Tasks</span>
+          </div>
+
+          <div class="todo-editor-list">
+            <div class="todo-editor-item" *ngFor="let todo of todoItems; let i = index">
+              <input type="checkbox" [checked]="todo.completed" (change)="toggleTodoItem(i)" />
+
+              <input type="text" [(ngModel)]="todo.text" placeholder="Enter task" />
+
+              <button type="button" class="remove-todo-btn" (click)="removeTodoItem(i)">
+                <span class="material-symbols-outlined"> delete </span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="add-todo-btn" (click)="addTodoItem()">
+            <span class="material-symbols-outlined"> add </span>
+
+            Add task
+          </button>
         </div>
 
         <!-- Folder info -->
@@ -310,14 +382,12 @@
       <header class="popup-header">
         <div class="popup-header-left">
           <div>
-            <span class="popup-eyebrow"> Share Note </span>
-
-            <h3>
-              {{ shareNote?.name }}
-            </h3>
+            <span class="popup-eyebrow">
+              Share {{ shareNote?.type === 'todo' ? 'To-Do List' : 'Note' }}
+            </span>
+            <h3>{{ shareNote?.name }}</h3>
           </div>
         </div>
-
         <button type="button" class="popup-close" (click)="sharePopup = false">
           <span class="material-symbols-outlined"> close </span>
         </button>
@@ -325,19 +395,14 @@
 
       <div class="share-content">
         <!-- Add person -->
-
         <div class="share-form">
           <label> Add people </label>
-
           <div class="share-input-row">
             <input type="email" [(ngModel)]="shareEmail" placeholder="Enter user email" />
-
             <select [(ngModel)]="shareRole">
               <option value="viewer">Can view</option>
-
               <option value="editor">Can edit</option>
             </select>
-
             <button type="button" class="share-add-btn" (click)="shareNoteWithUser()">
               <span class="material-symbols-outlined"> person_add </span>
             </button>
@@ -345,47 +410,30 @@
         </div>
 
         <!-- People -->
-
         <div class="people-section">
           <h4>People with access</h4>
-
           <!-- Owner -->
-
           <div class="person-row">
             <div class="person-avatar">
               <span class="material-symbols-outlined"> person </span>
             </div>
-
             <div class="person-info">
-              <strong>
-                {{ userName }}
-              </strong>
-
+              <strong>{{ userName }}</strong>
               <small> Owner </small>
             </div>
           </div>
-
           <!-- Collaborators -->
-
           <div class="person-row" *ngFor="let collaborator of collaborators">
             <div class="person-avatar">
               <span class="material-symbols-outlined"> person </span>
             </div>
-
             <div class="person-info">
-              <strong>
-                {{ collaborator.name }}
-              </strong>
-
-              <small>
-                {{ collaborator.email }}
-              </small>
+              <strong>{{ collaborator.name }}</strong>
+              <small>{{ collaborator.email }}</small>
             </div>
-
             <span class="person-role">
               {{ collaborator.role === 'editor' ? 'Can edit' : 'Can view' }}
             </span>
-
             <button
               type="button"
               class="remove-person"

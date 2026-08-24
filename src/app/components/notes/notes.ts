@@ -34,6 +34,7 @@ import { Auth } from '@angular/fire/auth';
 import { Firestore, doc, getDoc } from '@angular/fire/firestore';
 import { NoteCollaborator } from '../../interface/note-collaborator';
 import { SharedNote } from '../../interface/shared-note';
+import { TodoItem } from '../../interface/todo-item';
 
 @Component({
   selector: 'app-notes',
@@ -46,7 +47,8 @@ export class Notes {
   breadcrumb: Note[] = [];
   popup = false;
   userName = '';
-  type: 'folder' | 'note' | null = null;
+  type: 'folder' | 'note' | 'todo' | null = null;
+  todoItems: TodoItem[] = [];
   name = '';
   content = '';
   currentFolderId: string | null = null;
@@ -130,6 +132,7 @@ export class Notes {
   sharedNotes: SharedNote[] = [];
   sharedPeople: { id: string; name: string }[] = [];
   selectedSharedOwner = 'my';
+  todoLoading = false;
 
   constructor(
     private notesService: NotesService,
@@ -190,6 +193,7 @@ export class Notes {
     this.type = null;
     this.name = '';
     this.content = '';
+    this.todoItems = [];
   }
 
   async save() {
@@ -210,54 +214,66 @@ export class Notes {
       this.spinner.show();
 
       if (this.editingId) {
+        const updatedContent =
+          this.type === 'todo' ? this.todoItems.filter((todo) => todo.text.trim()) : this.content;
+
+        if (this.type === 'todo' && updatedContent.length === 0) {
+          this.showToast('Please add at least one task.', 'error');
+          return;
+        }
+
         await this.notesService.updateItem(this.editingId, {
           name: this.name,
-          content: this.content,
+          content: updatedContent,
           type: this.type,
         });
 
-        // --------------------------------
-        // Update currently selected note
-        // --------------------------------
+        // Update selected item
         if (this.selectedNote?.id === this.editingId) {
           this.selectedNote = {
             ...this.selectedNote,
             name: this.name,
-            content: this.content,
+            content: updatedContent,
             type: this.type,
           };
         }
 
-        // --------------------------------
-        // Update shared notes list
-        // --------------------------------
+        // Update shared list
         const sharedIndex = this.sharedNotes.findIndex((note) => note.id === this.editingId);
 
         if (sharedIndex !== -1) {
           this.sharedNotes[sharedIndex] = {
             ...this.sharedNotes[sharedIndex],
             name: this.name,
-            content: this.content,
+            content: updatedContent,
             type: this.type,
           };
 
-          // Create a new array reference
-          // so Angular updates the view immediately.
           this.sharedNotes = [...this.sharedNotes];
         }
 
         this.showToast(
-          this.type === 'folder' ? 'Folder updated successfully.' : 'Note updated successfully.',
+          this.type === 'folder'
+            ? 'Folder updated successfully.'
+            : this.type === 'todo'
+              ? 'To-do list updated successfully.'
+              : 'Note updated successfully.',
         );
       } else {
         if (this.type === 'folder') {
           await this.notesService.createFolder(this.name, this.currentFolderId);
-
           this.showToast('Folder created successfully.');
-        } else {
+        } else if (this.type === 'note') {
           await this.notesService.createNote(this.name, this.content, this.currentFolderId);
-
           this.showToast('Note created successfully.');
+        } else if (this.type === 'todo') {
+          const validTodos = this.todoItems.filter((todo) => todo.text.trim());
+          if (!validTodos.length) {
+            this.showToast('Please add at least one task.', 'error');
+            return;
+          }
+          await this.notesService.createTodo(this.name, validTodos, this.currentFolderId);
+          this.showToast('To-do list created successfully.');
         }
       }
 
@@ -274,10 +290,24 @@ export class Notes {
 
   async open(item: Note) {
     if (item.type !== 'folder') {
-      this.selectedNote = item;
+      const latestItem = await this.notesService.getItem(item.id!);
+
+      if (latestItem) {
+        this.selectedNote = latestItem;
+
+        const index = this.items.findIndex((existing) => existing.id === latestItem.id);
+
+        if (index !== -1) {
+          this.items[index] = latestItem;
+          this.items = [...this.items];
+        }
+      }
+
       return;
     }
+
     this.spinner.show();
+
     try {
       this.selectedNote = null;
       this.currentFolderId = item.id!;
@@ -354,15 +384,20 @@ export class Notes {
 
   edit(item: Note | SharedNote) {
     if (!this.canEditNote(item)) {
-      this.showToast('You do not have permission to edit this note.', 'error');
+      this.showToast('You do not have permission to edit this item.', 'error');
       return;
     }
-
     this.popup = true;
     this.editingId = item.id!;
     this.type = item.type;
     this.name = item.name;
-    this.content = item.content || '';
+    if (item.type === 'todo') {
+      this.todoItems = Array.isArray(item.content) ? item.content.map((todo) => ({ ...todo })) : [];
+      this.content = '';
+    } else {
+      this.content = typeof item.content === 'string' ? item.content : '';
+      this.todoItems = [];
+    }
   }
 
   closePopup() {
@@ -371,6 +406,7 @@ export class Notes {
     this.type = null;
     this.name = '';
     this.content = '';
+    this.todoItems = [];
   }
 
   getNoteContent(content: string): SafeHtml {
@@ -498,9 +534,11 @@ export class Notes {
     if (note.userId === this.currentUserId) {
       return true;
     }
+
     if ('permission' in note && note.permission === 'editor') {
       return true;
     }
+
     return false;
   }
 
@@ -552,6 +590,111 @@ export class Notes {
       id,
       name,
     }));
+  }
+
+  addTodoItem() {
+    this.todoItems.push({
+      id: crypto.randomUUID(),
+      text: '',
+      completed: false,
+    });
+  }
+
+  removeTodoItem(index: number) {
+    this.todoItems.splice(index, 1);
+  }
+
+  toggleTodoItem(index: number) {
+    this.todoItems[index].completed = !this.todoItems[index].completed;
+  }
+
+  selectTodoType() {
+    this.type = 'todo';
+    this.todoItems = [
+      {
+        id: crypto.randomUUID(),
+        text: '',
+        completed: false,
+      },
+    ];
+  }
+
+  getTodoItems(content: string | TodoItem[]): TodoItem[] {
+    if (Array.isArray(content)) {
+      return content;
+    }
+    return [];
+  }
+
+  async toggleSelectedTodo(todo: TodoItem, event: Event) {
+    if (!this.selectedNote?.id) {
+      return;
+    }
+
+    if (!this.canEditSelectedNote()) {
+      return;
+    }
+
+    const checkbox = event.target as HTMLInputElement;
+
+    const todos = this.getTodoItems(this.selectedNote.content).map((item) => ({
+      ...item,
+    }));
+
+    const target = todos.find((item) => item.id === todo.id);
+
+    if (!target) {
+      return;
+    }
+
+    target.completed = checkbox.checked;
+
+    this.todoLoading = true;
+
+    try {
+      await this.notesService.updateItem(this.selectedNote.id, {
+        content: todos,
+      });
+
+      // Update selected item
+      this.selectedNote = {
+        ...this.selectedNote,
+        content: todos,
+      };
+
+      // Update current items array
+      const itemIndex = this.items.findIndex((item) => item.id === this.selectedNote?.id);
+
+      if (itemIndex !== -1) {
+        this.items[itemIndex] = {
+          ...this.items[itemIndex],
+          content: todos,
+        };
+
+        this.items = [...this.items];
+      }
+
+      // Update shared items array
+      const sharedIndex = this.sharedNotes.findIndex((note) => note.id === this.selectedNote?.id);
+
+      if (sharedIndex !== -1) {
+        this.sharedNotes[sharedIndex] = {
+          ...this.sharedNotes[sharedIndex],
+          content: todos,
+        };
+
+        this.sharedNotes = [...this.sharedNotes];
+      }
+    } catch (e) {
+      console.error(e);
+
+      // Restore checkbox if Firestore update fails
+      checkbox.checked = !checkbox.checked;
+
+      this.showToast('Unable to update task.', 'error');
+    } finally {
+      this.todoLoading = false;
+    }
   }
 
   showToast(message: string, type: 'success' | 'error' = 'success') {
