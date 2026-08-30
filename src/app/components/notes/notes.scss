@@ -2,6 +2,7 @@
   height: 100%;
   display: flex;
   flex-direction: column;
+  gap: 2rem;
 }
 
 .note-header {
@@ -119,6 +120,25 @@
       }
     }
   }
+
+  // New
+  .note-view-select {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    color: #1f2937;
+    font-size: 1.3rem;
+    font-weight: 500;
+
+    .material-symbols-outlined {
+      font-size: 1.9rem;
+      line-height: 1;
+    }
+  }
+}
+
+.note-titles {
+  margin-bottom: 1rem;
 }
 
 .note-view-select {
@@ -156,60 +176,64 @@
 }
 
 .note-content {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 3rem;
-  margin-top: 2.8rem;
+  background-color: #fff;
+  border: 0.1rem solid #e5e7eb;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.102);
+  border-radius: 1.6rem;
 
-  .note-card {
-    cursor: pointer;
-    position: relative;
-    transition: all 0.2s;
+  table {
+    width: 100%;
+    border-collapse: collapse;
 
-    &:hover {
-      filter: drop-shadow(0 0.6rem 0.3rem #0000001c);
-      transform: translateY(-0.2rem);
-    }
-
-    .note-icon {
-      img {
-        width: 16rem;
+    thead {
+      tr {
+        th {
+          padding: 1.8rem 1rem 0.8rem 2rem;
+          font-size: 1.1rem;
+          font-weight: 500;
+          text-align: left;
+        }
       }
     }
 
-    .note-info {
-      width: 14rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: absolute;
-      bottom: 1.2rem;
-      left: 1.2rem;
+    tbody {
+      tr {
+        position: relative;
 
-      h4 {
-        color: #fff;
-        margin: 0;
-        font-size: 1.3rem;
-        font-weight: 600;
-        word-break: break-word;
-      }
+        &:before {
+          content: '';
+          position: absolute;
+          bottom: 0;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 96%;
+          height: 0.1rem;
+          background-color: #e4e4e4;
+        }
 
-      small {
-        display: block;
-        margin-top: 0.4rem;
-        color: #fff;
-        font-size: 1rem;
-        font-weight: 500;
-        text-transform: capitalize;
+        td {
+          padding: 0.8rem 1rem 0.8rem 2rem;
+        }
       }
+    }
+  }
 
-      .note-info-btn {
-        border: none;
-        background-color: transparent;
-        outline: none;
-        color: #fff;
-      }
+  .note-icon {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.8rem;
+
+    img {
+      width: 3.8rem;
+    }
+  }
+
+  .note-action-btn {
+    button {
+      border: none;
+      background-color: transparent;
+      outline: none;
     }
   }
 }
@@ -289,9 +313,7 @@
   }
 }
 
-/* ==========================================================
-   HEADER
-========================================================== */
+/* HEADER */
 
 .popup-header {
   min-height: 7rem;
@@ -366,9 +388,7 @@
   }
 }
 
-/* ==========================================================
-   TYPE SELECTION
-========================================================== */
+/* TYPE SELECTION */
 
 .popup-select {
   padding: 2.4rem;
@@ -377,7 +397,6 @@
 }
 
 /* Current location */
-
 .location-info {
   display: flex;
   align-items: center;
@@ -424,142 +443,74 @@
   }
 }
 
-/* ==========================================================
-   CREATION OPTIONS
-========================================================== */
-
+/* Creation Options */
 .creation-options {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
   gap: 1.4rem;
-}
 
-.creation-option {
-  position: relative;
+  .creation-option {
+    min-width: 24rem;
+    width: 100%;
+    max-width: 30rem;
+    position: relative;
+    padding: 1.6rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.102);
+    border: 0.1rem solid #e5e7eb;
+    border-radius: 1.8rem;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      transform 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background 0.2s ease;
 
-  min-height: 16rem;
-
-  padding: 2rem;
-
-  border: 0.1rem solid #e5e7eb;
-  border-radius: 1.8rem;
-
-  background: #fff;
-
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-
-  text-align: left;
-
-  cursor: pointer;
-
-  transition:
-    transform 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    background 0.2s ease;
-
-  &:hover {
-    transform: translateY(-0.3rem);
-
-    border-color: #c7d2fe;
-
-    background: #fafaff;
-
-    box-shadow: 0 1rem 3rem rgba(79, 70, 229, 0.1);
-  }
-
-  &:active {
-    transform: translateY(0);
-  }
-
-  .creation-icon {
-    width: 5.6rem;
-    height: 5.6rem;
-
-    display: grid;
-    place-items: center;
-
-    margin-bottom: 1.4rem;
-
-    border-radius: 1.4rem;
-
-    background: #f8fafc;
-
-    img {
-      width: 4rem;
-      height: 4rem;
-      object-fit: contain;
-    }
-  }
-
-  .creation-content {
-    h4 {
-      margin: 0 0 0.6rem;
-
-      color: #111827;
-
-      font-size: 1.6rem;
-      font-weight: 700;
+    &:hover {
+      transform: translateY(-0.3rem);
+      border-color: #c7d2fe;
+      background: #fafaff;
+      box-shadow: 0 1rem 3rem rgba(79, 70, 229, 0.1);
     }
 
-    p {
-      margin: 0;
-
-      max-width: 24rem;
-
-      color: #64748b;
-
-      font-size: 1.2rem;
-      line-height: 1.7;
+    &:active {
+      transform: translateY(0);
     }
-  }
 
-  .creation-arrow {
-    position: absolute;
+    .creation-icon {
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
 
-    top: 2rem;
-    right: 2rem;
+      img {
+        width: 5rem;
+      }
+    }
 
-    color: #94a3b8;
+    .creation-content {
+      h4 {
+        color: #111827;
+        font-size: 1.4rem;
+        font-weight: 700;
+      }
 
-    font-size: 2rem;
-
-    transition: 0.2s;
-  }
-
-  &:hover .creation-arrow {
-    color: #4f46e5;
-    transform: translateX(0.2rem);
+      p {
+        margin: 0;
+        color: #64748b;
+        font-weight: 500;
+        font-size: 1rem;
+        line-height: 1.2;
+      }
+    }
   }
 }
 
-/* ==========================================================
-   CREATION HINT
-========================================================== */
-
-.creation-hint {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-
-  margin-top: 2rem;
-
-  color: #64748b;
-
-  font-size: 1.2rem;
-
-  span:first-child {
-    color: #f59e0b;
-    font-size: 1.8rem;
-  }
-}
-
-/* ==========================================================
-   CREATION FORM
-========================================================== */
-
+/* CREATION FORM */
 .popup-create {
   padding: 2.4rem;
 
@@ -567,7 +518,6 @@
 }
 
 /* Name */
-
 .creation-name {
   display: flex;
   align-items: center;
@@ -671,16 +621,11 @@
   input,
   select {
     height: 4.4rem;
-
     padding: 0 1.2rem;
-
     border: 0.1rem solid #e2e8f0;
     border-radius: 1rem;
-
     outline: none;
-
     background: #fff;
-
     font-size: 1.3rem;
 
     &:focus {
@@ -696,18 +641,13 @@
 .share-add-btn {
   width: 4.8rem;
   height: 4.4rem;
-
   border: none;
   border-radius: 1rem;
-
   background: var(--clr-primary, #4f46e5);
   color: #fff;
-
   cursor: pointer;
-
   display: grid;
   place-items: center;
-
   transition: 0.2s;
 
   &:hover {
@@ -718,7 +658,6 @@
 .people-section {
   h4 {
     margin: 0 0 1rem;
-
     color: #334155;
     font-size: 1.3rem;
   }
