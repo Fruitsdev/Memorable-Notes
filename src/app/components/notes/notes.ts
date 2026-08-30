@@ -697,6 +697,32 @@ export class Notes {
     }
   }
 
+  getSelectedSharedOwnerName(): string {
+    const person = this.sharedPeople.find((person) => person.id === this.selectedSharedOwner);
+    return person?.name || 'Shared Notes';
+  }
+
+  openCreation(type: 'folder' | 'note' | 'todo') {
+    this.popup = true;
+    this.editingId = null;
+
+    this.type = type;
+
+    this.name = '';
+    this.content = '';
+    this.todoItems = [];
+
+    if (type === 'todo') {
+      this.todoItems = [
+        {
+          id: crypto.randomUUID(),
+          text: '',
+          completed: false,
+        },
+      ];
+    }
+  }
+
   showToast(message: string, type: 'success' | 'error' = 'success') {
     this.snackBar.open(message, 'Close', {
       duration: 3000,

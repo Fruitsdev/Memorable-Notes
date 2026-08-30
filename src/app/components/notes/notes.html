@@ -11,25 +11,118 @@
       </button>
       <div>
         <h3>Notes</h3>
-        <select
-          class="note-view-select"
-          [(ngModel)]="selectedSharedOwner"
-          (ngModelChange)="selectNoteView($event)"
-        >
-          <option value="my">My Notes</option>
-          <option value="all" *ngIf="sharedPeople.length">All Shared Notes</option>
-          <option *ngFor="let person of sharedPeople" [value]="person.id">
-            {{ person.name }}
-          </option>
-        </select>
+        <p class="note-view-select">
+          <span class="material-symbols-outlined">
+            {{ selectedSharedOwner === 'my' ? 'description' : 'group' }}
+          </span>
+          <span>
+            {{
+              selectedSharedOwner === 'my'
+                ? 'My Notes'
+                : selectedSharedOwner === 'all'
+                  ? 'All Shared Notes'
+                  : getSelectedSharedOwnerName()
+            }}
+          </span>
+        </p>
       </div>
     </div>
     <div class="note-header-right">
-      <button type="button" class="create-btn" (click)="createNote()">
-        <span class="material-symbols-outlined"> add </span>
+      <button type="button" class="create-btn" [matMenuTriggerFor]="noteViewMenu">
+        <span class="material-symbols-outlined"> more_vert </span>
       </button>
+      <mat-menu #noteViewMenu="matMenu" class="note-view-menu">
+        <!-- My Notes -->
+        <button
+          mat-menu-item
+          class="note-view-menu__item"
+          [class.active]="selectedSharedOwner === 'my'"
+          (click)="selectNoteView('my')"
+        >
+          <span class="material-symbols-outlined"> description </span>
+          <span>My Notes</span>
+          <span
+            class="material-symbols-outlined selected-icon"
+            *ngIf="selectedSharedOwner === 'my'"
+          >
+            check
+          </span>
+        </button>
+
+        <!-- All Shared Notes -->
+        <button
+          mat-menu-item
+          class="note-view-menu__item"
+          *ngIf="sharedPeople.length"
+          [class.active]="selectedSharedOwner === 'all'"
+          (click)="selectNoteView('all')"
+        >
+          <span class="material-symbols-outlined"> group </span>
+          <span>All Shared Notes</span>
+          <span
+            class="material-symbols-outlined selected-icon"
+            *ngIf="selectedSharedOwner === 'all'"
+          >
+            check
+          </span>
+        </button>
+
+        <!-- Individual users -->
+        <button
+          mat-menu-item
+          class="note-view-menu__item"
+          *ngFor="let person of sharedPeople"
+          [class.active]="selectedSharedOwner === person.id"
+          (click)="selectNoteView(person.id)"
+        >
+          <span class="material-symbols-outlined"> person </span>
+          <span>{{ person.name }}</span>
+          <span
+            class="material-symbols-outlined selected-icon"
+            *ngIf="selectedSharedOwner === person.id"
+          >
+            check
+          </span>
+        </button>
+      </mat-menu>
     </div>
   </header>
+
+  <section>
+    <h3 class="note-titles">Create New</h3>
+    <div class="creation-options">
+      <!-- Folder -->
+      <button type="button" class="creation-option" (click)="openCreation('folder')">
+        <div class="creation-icon">
+          <img src="folder.svg" />
+        </div>
+        <div class="creation-content">
+          <h4>New Folder</h4>
+          <p>Organize your notes and create a new folder.</p>
+        </div>
+      </button>
+      <!-- Note -->
+      <button type="button" class="creation-option" (click)="openCreation('note')">
+        <div class="creation-icon">
+          <img src="file.svg" />
+        </div>
+        <div class="creation-content">
+          <h4>New Note</h4>
+          <p>Capture your thoughts, ideas and important information.</p>
+        </div>
+      </button>
+      <!-- To-Do -->
+      <button type="button" class="creation-option" (click)="openCreation('todo')">
+        <div class="creation-icon">
+          <img src="todo.svg" />
+        </div>
+        <div class="creation-content">
+          <h4>New To-Do List</h4>
+          <p>Create a checklist to track tasks and things to complete.</p>
+        </div>
+      </button>
+    </div>
+  </section>
 
   <section class="note-breadcrumb">
     <span class="crumb" (click)="goToRoot()">Home</span>
@@ -41,49 +134,65 @@
     </ng-container>
   </section>
 
-  <section class="note-content" *ngIf="!selectedNote && activeView === 'my'">
-    <article class="note-card" *ngFor="let item of items">
-      <div class="note-icon">
-        <span *ngIf="item.type === 'folder'">
-          <img src="folder.svg" />
-        </span>
-        <span *ngIf="item.type === 'note'">
-          <img src="file.svg" />
-        </span>
-        <span *ngIf="item.type === 'todo'">
-          <img src="todo.svg" />
-        </span>
-      </div>
-      <div class="note-info">
-        <div (click)="open(item)">
-          <h4>{{ item.name }}</h4>
-          <small>
-            {{ item.type === 'folder' ? 'Folder' : item.type === 'note' ? 'Note' : 'To-Do List' }}
-          </small>
-        </div>
-        <button [matMenuTriggerFor]="menu" class="note-info-btn">
-          <span class="material-symbols-outlined"> more_vert </span>
-        </button>
-        <mat-menu #menu="matMenu">
-          <button
-            mat-menu-item
-            *ngIf="(item.type === 'note' || item.type === 'todo') && item.userId === currentUserId"
-            (click)="openShare(item); $event.stopPropagation()"
-          >
-            <span class="material-symbols-outlined">share</span>
-            Share
-          </button>
-          <button mat-menu-item (click)="edit(item); $event.stopPropagation()">
-            <span class="material-symbols-outlined">edit</span>
-            Edit
-          </button>
-          <button mat-menu-item (click)="delete(item); $event.stopPropagation()">
-            <span class="material-symbols-outlined">delete</span>
-            Delete
-          </button>
-        </mat-menu>
-      </div>
-    </article>
+  <section *ngIf="!selectedNote && activeView === 'my'">
+    <h3 class="note-titles">Files</h3>
+    <div class="note-content">
+      <table>
+        <thead>
+          <tr>
+            <th width="70%">Name</th>
+            <th>Type</th>
+            <th>Count</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of items">
+            <td class="note-icon" (click)="open(item)">
+              <span *ngIf="item.type === 'folder'">
+                <img src="folder.svg" />
+              </span>
+              <span *ngIf="item.type === 'note'">
+                <img src="file.svg" />
+              </span>
+              <span *ngIf="item.type === 'todo'">
+                <img src="todo.svg" />
+              </span>
+              <p>{{ item.name }}</p>
+            </td>
+            <td>
+              {{ item.type === 'folder' ? 'Folder' : item.type === 'note' ? 'Note' : 'To-Do List' }}
+            </td>
+            <td></td>
+            <td class="note-action-btn">
+              <button [matMenuTriggerFor]="menu" class="note-info-btn">
+                <span class="material-symbols-outlined"> more_vert </span>
+              </button>
+              <mat-menu #menu="matMenu">
+                <button
+                  mat-menu-item
+                  *ngIf="
+                    (item.type === 'note' || item.type === 'todo') && item.userId === currentUserId
+                  "
+                  (click)="openShare(item); $event.stopPropagation()"
+                >
+                  <span class="material-symbols-outlined">share</span>
+                  Share
+                </button>
+                <button mat-menu-item (click)="edit(item); $event.stopPropagation()">
+                  <span class="material-symbols-outlined">edit</span>
+                  Edit
+                </button>
+                <button mat-menu-item (click)="delete(item); $event.stopPropagation()">
+                  <span class="material-symbols-outlined">delete</span>
+                  Delete
+                </button>
+              </mat-menu>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <section class="shared-note-content" *ngIf="!selectedNote && activeView === 'shared'">
@@ -109,6 +218,7 @@
     </article>
   </section>
 
+  <!-- Note and Todo Content -->
   <section class="note-view" *ngIf="selectedNote">
     <header>
       <div>
@@ -126,8 +236,7 @@
         </button>
       </div>
     </header>
-
-    <!-- Normal Note -->
+    <!-- Note -->
     <div
       class="note-content-view"
       *ngIf="selectedNote.type === 'note'"
@@ -135,17 +244,12 @@
         getNoteContent(typeof selectedNote.content === 'string' ? selectedNote.content : '')
       "
     ></div>
-
-    <!-- To-Do List -->
+    <!-- To-Do -->
     <div class="todo-view" *ngIf="selectedNote.type === 'todo'">
-      <!-- Loading -->
       <div class="todo-loading" *ngIf="todoLoading">
         <span class="material-symbols-outlined todo-loading-icon"> sync </span>
-
         <span>Saving...</span>
       </div>
-
-      <!-- Todo content -->
       <div class="todo-view-content" [class.todo-content-loading]="todoLoading">
         <div class="todo-view-item" *ngFor="let todo of getTodoItems(selectedNote.content)">
           <input
@@ -154,7 +258,6 @@
             [disabled]="!canEditSelectedNote() || todoLoading"
             (change)="toggleSelectedTodo(todo, $event)"
           />
-
           <span [class.completed]="todo.completed">
             {{ todo.text }}
           </span>
@@ -163,9 +266,9 @@
     </div>
   </section>
 
+  <!-- Creation Popup -->
   <section class="note-popup" *ngIf="popup">
     <div class="popup" (click)="$event.stopPropagation()">
-      <!-- Header -->
       <header class="popup-header">
         <div class="popup-header-left">
           <button type="button" class="popup-back" *ngIf="type" (click)="type = null">
@@ -200,82 +303,10 @@
             </h3>
           </div>
         </div>
-
         <button type="button" class="popup-close" (click)="closePopup()">
           <span class="material-symbols-outlined">close</span>
         </button>
       </header>
-
-      <!-- =========================
-         SELECT TYPE
-    ========================== -->
-      <div class="popup-select" *ngIf="!type">
-        <div class="location-info">
-          <span class="material-symbols-outlined">folder_open</span>
-
-          <div>
-            <small>
-              {{ editingId ? 'Editing' : 'Creating in' }}
-            </small>
-            <strong>
-              {{ breadcrumb.length ? breadcrumb[breadcrumb.length - 1].name : 'Home' }}
-            </strong>
-          </div>
-        </div>
-
-        <div class="creation-options">
-          <!-- Folder -->
-          <button type="button" class="creation-option folder-option" (click)="type = 'folder'">
-            <div class="creation-icon">
-              <img src="folder.svg" />
-            </div>
-
-            <div class="creation-content">
-              <h4>New Folder</h4>
-
-              <p>Organize your notes and create a new folder.</p>
-            </div>
-
-            <span class="material-symbols-outlined creation-arrow"> chevron_right </span>
-          </button>
-
-          <!-- Note -->
-          <button type="button" class="creation-option note-option" (click)="type = 'note'">
-            <div class="creation-icon">
-              <img src="file.svg" />
-            </div>
-
-            <div class="creation-content">
-              <h4>New Note</h4>
-
-              <p>Capture your thoughts, ideas and important information.</p>
-            </div>
-
-            <span class="material-symbols-outlined creation-arrow"> chevron_right </span>
-          </button>
-
-          <!-- Todo -->
-          <button type="button" class="creation-option todo-option" (click)="selectTodoType()">
-            <div class="creation-icon">
-              <span class="material-symbols-outlined"> checklist </span>
-            </div>
-            <div class="creation-content">
-              <h4>New To-Do List</h4>
-              <p>Create a checklist to track tasks and things to complete.</p>
-            </div>
-            <span class="material-symbols-outlined creation-arrow"> chevron_right </span>
-          </button>
-        </div>
-
-        <div class="creation-hint">
-          <span class="material-symbols-outlined">lightbulb</span>
-          <span> Choose what you want to create. You can organize notes inside folders. </span>
-        </div>
-      </div>
-
-      <!-- =========================
-         CREATION FORM
-    ========================== -->
       <div class="popup-create" *ngIf="type">
         <!-- Name -->
         <div class="creation-name">
@@ -306,7 +337,6 @@
             />
           </div>
         </div>
-
         <!-- Note editor -->
         <div class="note-editor-container" *ngIf="type === 'note'">
           <div class="editor-label">
@@ -316,7 +346,6 @@
 
           <ckeditor [(ngModel)]="content" [editor]="Editor" [config]="editorConfig"> </ckeditor>
         </div>
-
         <!-- To-Do List Editor -->
         <div class="todo-editor-container" *ngIf="type === 'todo'">
           <div class="editor-label">
@@ -328,35 +357,26 @@
           <div class="todo-editor-list">
             <div class="todo-editor-item" *ngFor="let todo of todoItems; let i = index">
               <input type="checkbox" [checked]="todo.completed" (change)="toggleTodoItem(i)" />
-
               <input type="text" [(ngModel)]="todo.text" placeholder="Enter task" />
-
               <button type="button" class="remove-todo-btn" (click)="removeTodoItem(i)">
                 <span class="material-symbols-outlined"> delete </span>
               </button>
             </div>
           </div>
-
           <button type="button" class="add-todo-btn" (click)="addTodoItem()">
             <span class="material-symbols-outlined"> add </span>
-
             Add task
           </button>
         </div>
-
         <!-- Folder info -->
         <div class="folder-info" *ngIf="type === 'folder'">
           <span class="material-symbols-outlined"> info </span>
-
           <div>
             <strong>About this folder</strong>
-
             <p>You can add notes and other folders inside this folder later.</p>
           </div>
         </div>
       </div>
-
-      <!-- Footer -->
       <footer class="popup-footer" *ngIf="type">
         <button type="button" class="cancel-btn" (click)="closePopup()">Cancel</button>
         <button type="button" class="save-btn" [disabled]="!name.trim()" (click)="save()">
@@ -377,6 +397,7 @@
     </div>
   </section>
 
+  <!--  -->
   <section class="note-popup" *ngIf="sharePopup">
     <div class="popup share-popup" (click)="$event.stopPropagation()">
       <header class="popup-header">
